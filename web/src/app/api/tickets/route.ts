@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { jsonData, jsonError, requireApiUser, zodFields } from "@/lib/http";
-import { createTicket, listTickets, parseTicketFilters } from "@/lib/tickets";
+import { createTicket, listTickets, parseTicketFilters, saveTicketPrediction, type TicketAiSnapshot } from "@/lib/tickets";
 import { createTicketSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -49,7 +49,21 @@ export async function POST(request: Request): Promise<NextResponse> {
       pelaporNama: parsed.data.pelaporNama,
       actorId: guard.user.id,
     });
-    return jsonData({ ticket }, 201);
+
+    // Pembuatan tiket baru otomatis menjalankan analisis AI dan menyimpan hasilnya
+    // sebagai nilai asli AI. Gagal AI tidak menahan penyimpanan tiket (jalur manual).
+    let ai: TicketAiSnapshot | null = null;
+    try {
+      ai = await saveTicketPrediction({
+        ticketId: ticket.id,
+        teks: parsed.data.teks,
+        transportMode: parsed.data.moda,
+      });
+    } catch (error) {
+      console.error("Auto analisis AI pada tiket baru gagal:", error);
+    }
+
+    return jsonData({ ticket, ai }, 201);
   } catch (error) {
     console.error("Gagal membuat tiket:", error);
     return jsonError(

@@ -1,6 +1,9 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
+import { predictComplaint } from "@/lib/mlClient";
+import { evaluateReview, getConfidenceThreshold } from "@/lib/rules";
+import type { MlPredictResponse } from "@/types/ai";
 import {
   formatDateKeyWib,
   isKategori,
@@ -299,6 +302,80 @@ export async function createTicket(input: CreateTicketInput): Promise<CreatedTic
   console.error("Gagal membuat kode tiket unik:", lastError);
   throw new Error("Kode tiket tidak dapat dibuat. Silakan coba lagi.");
 }
+
+export interface TicketAiSnapshot {
+  kategoriAi: string;
+  prioritasAi: string;
+  confidenceKategori: number;
+  confidencePrioritas: number;
+  modelVersion: string;
+  isMock: boolean;
+  latencyMs: number;
+  needsReview: boolean;
+  reviewReason: string | null;
+}
+
+/**
+ * Jalankan prediksi AI untuk tiket baru lalu simpan hasilnya sebagai nilai asli AI
+ * (kategori/prioritas, confidence, versi model) dan riwayat prediksi di PredictionLog.
+ * Nilai final tidak diubah di sini; tetap ditentukan petugas lewat koreksi.
+ */
+export async function saveTicketPrediction(input: {
+  ticketId: string;
+  teks: string;
+  transportMode?: string;
+}): Promise<TicketAiSnapshot> {
+  const prediction: MlPredictResponse = await predictComplaint({
+    text: input.teks,
+    transport_mode: input.transportMode,
+  });
+  const threshold = getConfidenceThreshold();
+  const review = evaluateReview(prediction, threshold);
+
+  await prisma.ticket.update({
+    where: { id: input.ticketId },
+    data: {
+      kategoriAi: prediction.kategori.label,
+      prioritasAi: prediction.prioritas.label,
+      confidenceKategori: prediction.kategori.confidence,
+      confidencePrioritas: prediction.prioritas.confidence,
+      modelVersion: prediction.model_version,
+      isReviewed: false,
+    },
+  });
+
+  await prisma.predictionLog.create({
+    data: {
+      ticketId: input.ticketId,
+      inputTeks: input.teks,
+      outputJson: JSON.stringify(prediction),
+      kategoriLabel: prediction.kategori.label,
+      kategoriConfidence: prediction.kategori.confidence,
+      prioritasLabel: prediction.prioritas.label,
+      prioritasConfidence: prediction.prioritas.confidence,
+      probabilitasKategori: JSON.stringify(prediction.kategori.probabilities),
+      probabilitasPrioritas: JSON.stringify(prediction.prioritas.probabilities),
+      modelVersion: prediction.model_version,
+      latencyMs: prediction.latency_ms,
+      isMock: prediction.is_mock,
+      errorCode: null,
+      errorMessage: null,
+    },
+  });
+
+  return {
+    kategoriAi: prediction.kategori.label,
+    prioritasAi: prediction.prioritas.label,
+    confidenceKategori: prediction.kategori.confidence,
+    confidencePrioritas: prediction.prioritas.confidence,
+    modelVersion: prediction.model_version,
+    isMock: prediction.is_mock,
+    latencyMs: prediction.latency_ms,
+    needsReview: review.needsReview,
+    reviewReason: review.reviewReason,
+  };
+}
+
 
 export interface CorrectionInput {
   kategoriFinal: Kategori;
