@@ -1,5 +1,67 @@
 import { z } from "zod";
 
+import { KATEGORI_LABELS, PRIORITAS_LABELS } from "@/types/ai";
+import { MODA_LABELS, STATUS_LABELS } from "@/types/ticket";
+
+const optionalTrimmedString = (max: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, message)
+    .optional()
+    .transform((value) => (value ? value : undefined));
+
+export const loginRequestSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email wajib diisi.")
+    .max(200, "Email terlalu panjang.")
+    .email("Format email tidak valid."),
+  password: z.string().min(1, "Password wajib diisi.").max(200, "Password terlalu panjang."),
+});
+
+export const createTicketSchema = z.object({
+  teks: z
+    .string()
+    .trim()
+    .min(10, "Teks keluhan minimal 10 karakter.")
+    .max(2000, "Teks keluhan maksimal 2000 karakter."),
+  moda: z
+    .enum(MODA_LABELS)
+    .optional()
+    .nullable()
+    .transform((value) => value || undefined),
+  pelaporNama: optionalTrimmedString(80, "Nama pelapor maksimal 80 karakter."),
+});
+
+export const correctionSchema = z.object({
+  kategoriFinal: z.enum(KATEGORI_LABELS, { message: "Kategori final tidak valid." }),
+  prioritasFinal: z.enum(PRIORITAS_LABELS, { message: "Prioritas final tidak valid." }),
+  alasan: optionalTrimmedString(500, "Alasan maksimal 500 karakter."),
+});
+
+export const statusUpdateSchema = z.object({
+  status: z.enum(["DIPROSES", "SELESAI", "DITOLAK"], {
+    message: "Status tujuan tidak valid.",
+  }),
+  catatan: optionalTrimmedString(1000, "Catatan maksimal 1000 karakter."),
+  expectedUpdatedAt: z
+    .string()
+    .datetime({ message: "Nilai pembaruan tiket tidak valid." })
+    .optional(),
+});
+
+export const noteSchema = z.object({
+  catatan: z
+    .string()
+    .trim()
+    .min(3, "Catatan minimal 3 karakter.")
+    .max(1000, "Catatan maksimal 1000 karakter."),
+});
+
+export const ticketStatusSchema = z.enum(STATUS_LABELS);
+
 export const analyzeRequestSchema = z.object({
   text: z
     .string()

@@ -36,6 +36,7 @@ model Ticket {
   kode                String    @unique // TKT-YYYYMMDD-NNNN
   teks                String
   moda                String? // PESAWAT, KERETA, BUS, ANGKOT, KAPAL, ...
+  pelaporNama         String? // nama pelapor fiktif (opsional)
   status              String    @default("BARU") // BARU | DIPROSES | SELESAI | DITOLAK
   kategoriAi          String?
   prioritasAi         String?
