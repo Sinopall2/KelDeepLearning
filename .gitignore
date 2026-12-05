@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+dist/
+coverage/
+
+# Environment (jangan commit rahasia; contoh boleh)
+.env
+.env.*
+!.env.example
+
+# Python
+ml-service/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Database lokal
+*.db
+*.db-journal
+web/prisma/dev.db*
+
+# Aset besar / read-only (lihat README cara mengambil)
+/ml-service/models/
+/data/
+
+# Pengujian
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
