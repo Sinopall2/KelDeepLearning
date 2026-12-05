@@ -30,6 +30,9 @@ web/prisma/dev.db*
 /ml-service/models/
 /data/
 
+# Build cache TypeScript
+*.tsbuildinfo
+
 # Pengujian
 playwright-report/
 test-results/

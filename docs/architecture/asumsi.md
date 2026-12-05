@@ -5,7 +5,7 @@ Asumsi bertanda **Perlu verifikasi** wajib diuji ulang di Fase 8 (integrasi mode
 Jangan mengubah isi `docs/evaluation/`, `data/splits/`, atau `ml-service/models/`.
 
 Tanggal pencatatan: 5 Desember 2026 (Fase 1).
-Pembaruan: 5 Desember 2026 — hasil verifikasi Fase 8 (Bagian 4).
+Pembaruan: 5 Desember 2026 — hasil verifikasi Fase 8 (Bagian 4) dan implementasi web Fase 7–8 (Bagian 5).
 
 ---
 
@@ -331,3 +331,76 @@ Catatan:
 ✅ Keempat verifikasi wajib **lulus**. Tidak ada ketidakcocokan yang mengharuskan berhenti.
 Model asli dipakai secara default (`MOCK_MODE=auto` hanya jatuh ke mock bila model gagal),
 `is_mock=false`, dan service siap dihubungkan ke `web/` pada Fase 9.
+
+---
+
+## 5. Implementasi web Fase 7–8 (5 Desember 2026)
+
+Bagian ini mencatat asumsi dan hasil uji bagian web: skema Prisma, seed demo, klien layanan AI,
+dan endpoint `POST /api/ai/analyze`. Angka performa model tetap hanya dikutip dari
+`docs/evaluation/`; tidak ada angka evaluasi baru di sini.
+
+### 5.1 Asumsi web
+
+#### A-18 — Status, kategori, prioritas, dan peran disimpan sebagai `String`
+
+- **Asumsi**: kolom `status`, `kategoriAi/Final`, `prioritasAi/Final`, `peran`, dan `tipe`
+  event disimpan sebagai `String`, bukan enum Prisma.
+- **Dasar**: SQLite tidak mendukung enum native; `String` menjaga skema tetap portabel ke
+  PostgreSQL/MySQL hanya dengan mengganti `provider`.
+- **Dampak**: validasi nilai wajib dilakukan di lapisan aplikasi (Zod). Daftar nilai resmi
+  mengikuti `docs/requirements/status_tiket.md`; jangan menambah nilai tanpa memperbarui dokumen.
+- **Status**: keputusan implementasi Fase 7.
+
+#### A-19 — Alamat ml-service dan kebijakan timeout/retry
+
+- **Asumsi**: `ML_SERVICE_URL` default `http://localhost:8000`, tetapi `.env` lokal memakai
+  `http://127.0.0.1:8000` agar tidak mencoba alamat IPv6 `::1` lebih dulu.
+- **Timeout**: `ML_SERVICE_TIMEOUT_MS` default 8000 ms per percobaan.
+- **Retry**: `ML_SERVICE_RETRY` default 1, hanya untuk timeout, gangguan jaringan, dan respons 5xx.
+  Respons 4xx dan respons yang melanggar kontrak tidak diulang.
+- **Dampak**: kegagalan AI dibedakan menjadi `timeout`, `unavailable`, `invalid_response`, dan
+  `http_error`, lalu dipetakan ke status HTTP yang sesuai oleh route handler.
+- **Status**: keputusan implementasi Fase 8 web.
+
+#### A-20 — `needsReview` dihitung dari confidence kategori dan `is_mock`
+
+- **Asumsi**: `/api/ai/analyze` menambahkan `threshold`, `needsReview`, dan `reviewReason`
+  pada respons ml-service. `needsReview=true` bila confidence kategori di bawah ambang
+  (default 0,70) atau `is_mock=true`.
+- **Dasar**: A-05, A-06, dan A-07 — prioritas tidak memakai ambang otomatis.
+- **Dampak**: endpoint hanya **menandai**; ia tidak mengubah label, tidak menulis tiket, dan
+  tidak mengisi nilai final. Penulisan `PredictionLog`/`Ticket` dilakukan pada alur pembuatan
+  tiket di fase berikutnya.
+- **Status**: keputusan implementasi Fase 8 web.
+
+#### A-21 — Endpoint analisis belum diautentikasi
+
+- **Asumsi**: `POST /api/ai/analyze` dapat dipanggil tanpa login pada fase ini karena UI dan
+  autentikasi belum dibangun.
+- **Dasar**: prompt Fase 7–8 meminta skema database dan integrasi AI terlebih dahulu; A-11
+  menetapkan autentikasi sederhana untuk fase UI.
+- **Dampak**: endpoint **wajib** dilindungi sebelum dipakai di luar demo. Jangan mengekspos
+  port web ke jaringan publik pada kondisi ini.
+- **Status**: utang teknis yang harus ditutup di Fase 9.
+
+### 5.2 Hasil uji
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `npx prisma migrate dev --name init` | Migrasi `20261205112123_init` dibuat dan diterapkan |
+| `npx prisma db seed` | Idempoten; 2 user, 50 tiket, 145 `TicketEvent`, 50 `PredictionLog`, 6 `Correction`, 3 `Setting` |
+| Sebaran status seed | `BARU` 16, `DIPROSES` 13, `SELESAI` 16, `DITOLAK` 5 |
+| Tiket "Perlu Review" seed | 11 (`status=BARU AND isReviewed=false`) |
+| Simulasi AI gagal seed | 3 `PredictionLog` dengan `errorCode=AI_UNAVAILABLE` |
+| `npx tsc --noEmit` | Lulus tanpa error |
+| `npm run build` | Lulus; route `/` statis dan `/api/ai/analyze` dinamis |
+| `GET http://127.0.0.1:8000/health` | `status=ok`, `is_mock=false`, `device=cpu`, versi `indobert_B_kategori+indobert_A_prioritas` |
+| `POST /api/ai/analyze` (ml-service hidup) | 200; teks "Bus terlambat lebih dari satu jam tanpa penjelasan." → `KETEPATAN_WAKTU` 0,9944, prioritas `MEDIUM` 0,4308, latensi 137,48 ms, `needsReview=false` |
+| `POST /api/ai/analyze` teks < 10 karakter | 400 `VALIDATION_ERROR` dengan pesan field `text` |
+| `POST /api/ai/analyze` body bukan JSON | 400 `INVALID_JSON` |
+| `POST /api/ai/analyze` saat ml-service tidak dapat dihubungi | 503 `AI_UNAVAILABLE` |
+
+Catatan hasil live: prioritas `MEDIUM` dengan confidence 0,4308 tetap ditampilkan sebagai
+**saran AI**, bukan keputusan final. Ini konsisten dengan A-07 dan bukan klaim akurasi baru.
+Latensi 137,48 ms hanya satu sampel smoke test; angka latensi resmi 50 prediksi ada di Bagian 4.6.
