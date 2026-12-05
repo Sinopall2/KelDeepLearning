@@ -1,10 +1,11 @@
-# Asumsi dan Hasil Verifikasi Awal
+# Asumsi dan Hasil Verifikasi
 
 Semua asumsi yang diambil karena informasi tidak tersedia dicatat di sini.
 Asumsi bertanda **Perlu verifikasi** wajib diuji ulang di Fase 8 (integrasi model).
 Jangan mengubah isi `docs/evaluation/`, `data/splits/`, atau `ml-service/models/`.
 
 Tanggal pencatatan: 5 Desember 2026 (Fase 1).
+Pembaruan: 5 Desember 2026 — hasil verifikasi Fase 8 (Bagian 4).
 
 ---
 
@@ -40,7 +41,8 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
   dimensi classifier 6 dan 3.
 - **Dampak**: `predictor.py` wajib memakai `model.config.id2label` dan memvalidasi
   `len(id2label)` terhadap bentuk `classifier.weight`; jangan memakai `_num_labels`.
-- **Status**: terverifikasi dari artefak. Kesesuaian skor menunggu Fase 8.
+- **Status**: **Terverifikasi penuh di Fase 8** — `num_labels` efektif 6/3, metrik uji
+  sama persis dengan tabel evaluasi (lihat Bagian 4.1).
 
 ### A-02 — Panjang token maksimum inferensi = 128
 
@@ -50,8 +52,10 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
   panjang karakter maksimum 256 (train) dan 245 (test B), persentil ke-95 ≈ 216–219 karakter.
   Dengan tokenizer IndoBERT, 128 token memberi ruang lebih dari cukup.
 - **Dampak**: nilai disimpan di `MODEL_MAX_LENGTH`; harus sama untuk kategori dan prioritas.
-- **Status**: **Perlu verifikasi** — cocokkan dengan skrip pelatihan Model Engineer (tidak ada di repo ini).
-  Bila skrip pelatihan ditemukan dan memakai nilai lain, ikuti nilai pelatihan.
+- **Status**: **Terverifikasi Fase 8** — teks uji maksimum hanya **38 token**
+  (p95 = 35, 0 dari 1.201 teks melebihi 128 token), sehingga 128 tidak memotong teks apa pun
+  dan metrik evaluasi reprodusibel persis. Skrip pelatihan tidak ditemukan; 128 tetap dipakai
+  sebagai batas aman. Lihat Bagian 4.2.
 
 ### A-03 — Input model hanya `complaint_text`
 
@@ -62,8 +66,10 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
   ikut digabung. Header `data/splits/*.csv` memuat `complaint_text`, `transport_mode`, dan `issue_type`.
 - **Dampak**: `POST /predict` menerima `transport_mode` opsional untuk dicatat, tetapi predictor
   hanya memakai `text` sampai terbukti sebaliknya.
-- **Status**: **Perlu verifikasi** di Fase 8 dengan uji regresi 20+20 contoh dari
-  `docs/evaluation/errors/errors_B_kategori_IndoBERT.csv` dan contoh benar.
+- **Status**: **Terverifikasi Fase 8** — dengan hanya `complaint_text`, kedua model menghasilkan
+  Accuracy/F1-Macro yang sama persis dengan tabel evaluasi (589 dan 612 baris). Artinya model
+  tidak membutuhkan `issue_type` maupun `transport_mode` untuk mereproduksi hasil uji.
+  Lihat Bagian 4.3.
 
 ### A-04 — Preprocessing IndoBERT memakai tokenizer Hugging Face apa adanya
 
@@ -74,7 +80,8 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
   menerapkan regex BiLSTM sebelum tokenizer BERT justru berisiko mengubah distribusi teks.
 - **Dampak**: fungsi preprocessing di `ml-service` dipisah: jalur BERT vs jalur BiLSTM.
   Jangan "menulis ulang" normalisasi tanpa bukti.
-- **Status**: **Perlu verifikasi** bila skrip pelatihan IndoBERT ditemukan.
+- **Status**: **Terverifikasi Fase 8** — teks mentah + `AutoTokenizer` (tanpa regex BiLSTM)
+  mereproduksi Accuracy/F1-Macro persis. Lihat Bagian 4.1–4.2.
 
 ### A-05 — "Perlu Review" adalah penanda, bukan status enum
 
@@ -95,7 +102,7 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
 ### A-07 — Prioritas selalu saran, tanpa ambang otomatis
 
 - **Asumsi**: label prioritas AI tidak pernah menjadi `prioritasFinal` tanpa persetujuan petugas.
-- **Dasar**: F1-Macro prioritas hanya 0.4673–0.4936 pada semua model; kelas LOW/MEDIUM sering tertukar
+- **Dasar**: F1-Macro prioritas hanya 0,4828–0,4936 (Accuracy 0,4673–0,4984) pada semua model; kelas LOW/MEDIUM sering tertukar
   (128 `MEDIUM→LOW` dan 88 `LOW→MEDIUM` pada 326 kesalahan IndoBERT).
 - **Dampak**: UI menampilkan chip "Saran AI" dan disclaimer; dashboard/laporan memakai nilai final.
 - **Status**: keputusan desain wajib.
@@ -153,7 +160,7 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
 - **Dampak**: teks keluhan boleh diadaptasi dari pola dataset, tetapi identitas tidak boleh nyata.
 - **Status**: wajib dipatuhi.
 
-### A-15 — Verifikasi kecocokan model ditunda ke Fase 8
+### A-15 — Kecocokan artefak model dengan angka Tahap 4
 
 - **Asumsi**: model di folder produksi adalah model yang menghasilkan angka Tahap 4.
 - **Dasar**: belum ada `predictor.py`; verifikasi penuh membutuhkan pemuatan model dan inferensi.
@@ -161,15 +168,16 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
   - Kategori B IndoBERT: Accuracy **0.7725**, F1-Macro **0.7778** pada `skenarioB_test.csv`.
   - Prioritas A IndoBERT: Accuracy **0.4673**, F1-Macro **0.4828** pada `skenarioA_test.csv`.
 - **Dampak**: bila tidak cocok, **jangan lanjut**; laporkan ke Model Engineer.
-- **Status**: **Perlu verifikasi** (wajib Fase 8).
+- **Status**: **Terverifikasi Fase 8** — kedua angka cocok sampai 4 desimal
+  (kategori 0,7725 / 0,7778; prioritas 0,4673 / 0,4828). Lihat Bagian 4.1.
 
-### A-16 — Git belum diinisialisasi
+### A-16 — Inisialisasi Git dan `.gitignore`
 
 - **Asumsi**: repositori proyek belum memiliki `.git`; commit Fase 1–2 dilakukan setelah
   `.gitignore` dibuat (mengecualikan `ml-service/models/`, `data/`, `.venv/`, `node_modules/`, `.env`).
 - **Dasar**: `git status` mengembalikan "not a git repository".
 - **Dampak**: commit dibuat lokal, tanpa remote.
-- **Status**: tindakan Fase 1–2.
+- **Status**: selesai — repo diinisialisasi, commit Fase 1–2 dibuat, model/data di-ignore.
 
 ### A-17 — Nilai final sementara diisi dari AI saat tiket dibuat
 
@@ -185,10 +193,141 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
 
 ## 3. Asumsi yang masih terbuka (ringkas)
 
-| ID | Asumsi | Diverifikasi kapan |
+| ID | Asumsi | Status |
 |---|---|---|
-| A-02 | `max_length = 128` | Fase 8 (cocokkan skrip pelatihan) |
-| A-03 | Input hanya `complaint_text` | Fase 8 (uji regresi) |
-| A-04 | Preprocessing = tokenizer HF apa adanya | Fase 8 |
-| A-10 | XLSX = CSV | Bila diperlukan |
-| A-15 | Artefak model = angka Tahap 4 | Fase 8 (wajib) |
+| A-02 | `max_length = 128` | Terverifikasi Fase 8 (maks. 38 token, metrik persis) |
+| A-03 | Input hanya `complaint_text` | Terverifikasi Fase 8 (metrik persis) |
+| A-04 | Preprocessing = tokenizer HF apa adanya | Terverifikasi Fase 8 (metrik persis) |
+| A-10 | XLSX = CSV | Terbuka; tidak menghambat (CSV dipakai) |
+| A-15 | Artefak model = angka Tahap 4 | Terverifikasi Fase 8 (persis 4 desimal) |
+
+Tidak ada asumsi teknis model yang masih menghambat Fase 9.
+A-10 hanya berlaku untuk panel evaluasi web, bukan untuk service AI.
+
+---
+
+## 4. Hasil verifikasi Fase 8 (5 Desember 2026)
+
+Dijalankan **sebelum** `predictor.py` ditulis, memakai skrip independen
+`ml-service/tests/verify_models.py` yang memuat model langsung dengan `transformers`
+(tidak memakai kode produksi). Lingkungan: Python 3.14.3, torch 2.15.0+cpu,
+transformers 5.26.0, CPU (tanpa CUDA), 12 logical core, RAM 16 GB.
+
+### 4.1 Verifikasi 1 — label, jumlah kelas, dan metrik uji
+
+| Model | `id2label` | `_num_labels` (config) | `num_labels` efektif | Bentuk classifier | n uji |
+|---|---|---|---:|---|---:|
+| Kategori B | 6 label (FASILITAS … PELAYANAN_PETUGAS) | 5 (stale) | **6** | `[6, 768]` | 589 |
+| Prioritas A | 3 label (HIGH, LOW, MEDIUM) | 5 (stale) | **3** | `[3, 768]` | 612 |
+
+Label **tidak generik**, sehingga tidak perlu pemetaan alfabet manual. `_num_labels=5`
+diabaikan oleh Hugging Face karena `id2label` yang menentukan; `num_labels` efektif 6/3
+dan cocok dengan bentuk classifier. `predictor.py` juga memvalidasi ulang hal ini.
+
+Hasil inferensi pada data uji (teks mentah, `max_length=128`, batch 16):
+
+| Eksperimen | Accuracy aktual | F1-Macro aktual | Accuracy tabel | F1-Macro tabel | Cocok |
+|---|---:|---:|---:|---:|---|
+| B – Kategori (IndoBERT) | **0,7725** | **0,7778** | 0,7725 | 0,7778 | ✅ |
+| A – Prioritas (IndoBERT) | **0,4673** | **0,4828** | 0,4673 | 0,4828 | ✅ |
+
+F1 per kelas (pendukung diagnosis):
+
+| Kategori | F1 | | Prioritas | F1 |
+|---|---:|---|---|---:|
+| FASILITAS | 1,0000 | | HIGH | 0,5635 |
+| INFORMASI_LAYANAN | 0,8667 | | LOW | 0,4444 |
+| KEAMANAN | 0,6294 | | MEDIUM | 0,4405 |
+| KENYAMANAN | 1,0000 | | | |
+| KETEPATAN_WAKTU | 0,5227 | | | |
+| PELAYANAN_PETUGAS | 0,6479 | | | |
+
+Kesimpulan: artefak di `ml-service/models/` **adalah** model yang menghasilkan angka
+Tahap 4. Tidak ada indikasi salah pasang label atau preprocessing. Lanjut.
+
+### 4.2 Verifikasi 2 — panjang token maksimum
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `tokenizer_config.json` → `model_max_length` | `1000000000000000019884624838656` (sentinel, tidak dapat dipakai) |
+| `config.json` → `max_position_embeddings` | 512 |
+| Skrip pelatihan di repo | Tidak ada |
+| Panjang token `skenarioB_test.csv` (589 teks) | maks. **38**, p95 **35**, melebihi 128: **0** |
+| Panjang token `skenarioA_test.csv` (612 teks) | maks. **38**, p95 **35**, melebihi 128: **0** |
+
+Keputusan: `MODEL_MAX_LENGTH=128`. Karena seluruh teks uji < 128 token, nilai 128
+tidak memotong teks apa pun dan metrik di atas tereproduksi persis. Nilai pelatihan
+yang sebenarnya tidak dapat dipastikan tanpa skrip Model Engineer; bila nilai itu
+≥ 38, perilaku pada dataset ini identik. Bila skrip ditemukan dan memakai nilai < 38,
+nilai tersebut harus diikuti.
+
+### 4.3 Verifikasi 3 — kolom input
+
+Header `data/splits/*.csv`:
+`complaint_id, complaint_text, complaint_category, priority_level, issue_type, transport_mode, passenger_id`.
+
+- Inferensi hanya memakai `complaint_text`; `issue_type` **tidak** dipakai (tidak tersedia
+  saat tiket nyata masuk).
+- `transport_mode` diterima API sebagai metadata, tetapi tidak diumpankan ke model.
+- Bukti: dengan **hanya** `complaint_text`, Accuracy/F1-Macro kedua model sama persis dengan
+  tabel evaluasi. Jika model bergantung pada `issue_type` atau `transport_mode`, hasil ini
+  tidak mungkin tereproduksi.
+- `reference/text_models.py` hanya mendefinisikan tokenisasi BiLSTM/SVM
+  (`[a-z0-9]+(?:-[a-z0-9]+)*`, lowercase), bukan preprocessing IndoBERT. Jalur IndoBERT
+  memakai `AutoTokenizer` apa adanya (`do_lower_case=true`).
+
+### 4.4 Verifikasi 4 — fallback mock
+
+| Skenario | Hasil | Bukti |
+|---|---|---|
+| Folder model tidak ada + `MOCK_MODE=auto` | `build_predictor()` → `MockPredictor`, `is_mock=true` | `tests/test_fallback.py` |
+| `MOCK_MODE=always` | Langsung mock tanpa memuat model | `tests/test_fallback.py` |
+| `MOCK_MODE=never` + model tidak ada | `FileNotFoundError` (gagal keras) | `tests/test_fallback.py` |
+| `GET /health` mode mock | `status=degraded`, `is_mock=true`, `fallback_reason` terisi | `tests/test_api.py` |
+| `POST /predict` mode mock | Kontrak lengkap, probabilitas berjumlah 1 | `tests/test_api.py` |
+
+Mock predictor memakai aturan kata kunci sederhana dan **selalu** `is_mock=true`.
+Lencana "MODE DEMO" di UI adalah tanggung jawab web (Fase 3/9); service sudah menyediakan
+flag yang diperlukan.
+
+### 4.5 Pengujian otomatis dan smoke test
+
+| Perintah | Hasil |
+|---|---|
+| `pytest -m "not slow" -q` | **18 passed**, 4 deselected |
+| `pytest -m slow -q` | **4 passed** (model asli: kontrak, health, batch, endpoint API) |
+| `pytest -q` (seluruh suite) | **22 passed** |
+| `uvicorn main:app` (port 8011) | `/health` → `status=ok`, `is_mock=false`, device `cpu` |
+| `POST /predict` live | label `PELAYANAN_PETUGAS`, confidence 0,7171, prioritas `HIGH` 0,6793, 156,84 ms |
+
+Contoh live di atas sengaja memakai teks "bagasi rusak" yang dikenal rawan salah;
+model memprediksi `PELAYANAN_PETUGAS` (bukan `KEAMANAN`), memperkuat kebutuhan
+ambang confidence + review manual + hint pola rawan di UI.
+
+### 4.6 Latensi per tiket (50 prediksi)
+
+Diukur dengan `tests/measure_latency.py --n 50`: 50 tiket pertama `skenarioB_test.csv`,
+satu tiket per panggilan (batch 1), kategori + prioritas, setelah 3 pemanasan, CPU.
+
+| Metrik | Eksternal (per tiket) | Internal (`latency_ms` prediktor) |
+|---|---:|---:|
+| Rata-rata | **129,38 ms** | 129,36 ms |
+| Median | 128,16 ms | 128,15 ms |
+| p95 | 156,71 ms | 156,47 ms |
+| Min / maks | 106,24 / 210,43 ms | — |
+
+Catatan:
+
+- Angka ini **tidak** dapat dibandingkan langsung dengan 1,2217/1,2598 dtk pada tabel evaluasi
+  karena cara ukur dan batching berbeda; tabel evaluasi tidak menjelaskan metodenya.
+- Sesuai aturan read-only, hasil resmi **belum** ditulis ke
+  `docs/evaluation/hasil_pengukuran_latensi.md` (folder tersebut tidak boleh diubah).
+  Angka dicatat di sini; pemindahan ke path resmi memerlukan izin khusus.
+- Berkas kedua model ±950 MB; proses juga memakai memori runtime tambahan (belum diukur
+  presisi). RAM minimum 4 GB tetap disarankan.
+
+### 4.7 Kesimpulan verifikasi
+
+✅ Keempat verifikasi wajib **lulus**. Tidak ada ketidakcocokan yang mengharuskan berhenti.
+Model asli dipakai secara default (`MOCK_MODE=auto` hanya jatuh ke mock bila model gagal),
+`is_mock=false`, dan service siap dihubungkan ke `web/` pada Fase 9.
