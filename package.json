@@ -1,0 +1,9 @@
+{
+  "name": "ai-ticket-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Customer Service & Ticket Management — Next.js + FastAPI tanpa Docker",
+  "scripts": {
+    "dev:all": "node scripts/dev-all.mjs"
+  }
+}
