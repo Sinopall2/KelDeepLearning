@@ -2,12 +2,27 @@ import type { Metadata } from "next";
 
 import { NewTicketForm } from "@/app/(app)/tickets/new/new-ticket-form";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { MODA_LABELS } from "@/types/ticket";
 
 export const metadata: Metadata = {
   title: "Buat Tiket",
 };
 
-export default function NewTicketPage() {
+interface NewTicketPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+function readParam(value: string | string[] | undefined): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return (raw ?? "").trim();
+}
+
+export default async function NewTicketPage({ searchParams }: NewTicketPageProps) {
+  const params = await searchParams;
+  const initialTeks = readParam(params.teks).slice(0, 2000);
+  const modaParam = readParam(params.moda);
+  const initialModa = (MODA_LABELS as readonly string[]).includes(modaParam) ? modaParam : "";
+
   return (
     <div>
       <PageHeader
@@ -19,7 +34,7 @@ export default function NewTicketPage() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <NewTicketForm />
+          <NewTicketForm initialTeks={initialTeks} initialModa={initialModa} />
         </div>
         <aside className="space-y-4">
           <div className="rounded-lg border border-line bg-surface p-4 shadow-xs">

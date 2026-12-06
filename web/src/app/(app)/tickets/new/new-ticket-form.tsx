@@ -18,10 +18,15 @@ interface ApiResponse {
   error?: { message?: string; fields?: FieldError[] };
 }
 
-export function NewTicketForm() {
+interface NewTicketFormProps {
+  initialTeks?: string;
+  initialModa?: string;
+}
+
+export function NewTicketForm({ initialTeks = "", initialModa = "" }: NewTicketFormProps) {
   const router = useRouter();
-  const [teks, setTeks] = useState("");
-  const [moda, setModa] = useState("");
+  const [teks, setTeks] = useState(initialTeks);
+  const [moda, setModa] = useState(initialModa);
   const [pelaporNama, setPelaporNama] = useState("");
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
