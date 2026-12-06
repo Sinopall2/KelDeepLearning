@@ -6,6 +6,7 @@ Jangan mengubah isi `docs/evaluation/`, `data/splits/`, atau `ml-service/models/
 
 Tanggal pencatatan: 5 Desember 2026 (Fase 1).
 Pembaruan: 5 Desember 2026 — hasil verifikasi Fase 8 (Bagian 4) dan implementasi web Fase 7–8 (Bagian 5).
+Pembaruan: 6 Desember 2026 — integrasi prediksi AI ke tiket, Fase 9 (Bagian 6).
 
 ---
 
@@ -374,15 +375,13 @@ dan endpoint `POST /api/ai/analyze`. Angka performa model tetap hanya dikutip da
   tiket di fase berikutnya.
 - **Status**: keputusan implementasi Fase 8 web.
 
-#### A-21 — Endpoint analisis belum diautentikasi
+#### A-21 — Endpoint analisis dilindungi autentikasi
 
-- **Asumsi**: `POST /api/ai/analyze` dapat dipanggil tanpa login pada fase ini karena UI dan
-  autentikasi belum dibangun.
+- **Asumsi**: `POST /api/ai/analyze` hanya dapat dipanggil oleh pengguna yang sudah login.
 - **Dasar**: prompt Fase 7–8 meminta skema database dan integrasi AI terlebih dahulu; A-11
   menetapkan autentikasi sederhana untuk fase UI.
-- **Dampak**: endpoint **wajib** dilindungi sebelum dipakai di luar demo. Jangan mengekspos
-  port web ke jaringan publik pada kondisi ini.
-- **Status**: utang teknis yang harus ditutup di Fase 9.
+- **Dampak**: route memakai `requireApiUser()` dan mengembalikan 401 tanpa sesi valid.
+- **Status**: **Ditutup di Fase 9** (lihat Bagian 6).
 
 ### 5.2 Hasil uji
 
@@ -404,3 +403,61 @@ dan endpoint `POST /api/ai/analyze`. Angka performa model tetap hanya dikutip da
 Catatan hasil live: prioritas `MEDIUM` dengan confidence 0,4308 tetap ditampilkan sebagai
 **saran AI**, bukan keputusan final. Ini konsisten dengan A-07 dan bukan klaim akurasi baru.
 Latensi 137,48 ms hanya satu sampel smoke test; angka latensi resmi 50 prediksi ada di Bagian 4.6.
+
+---
+
+## 6. Catatan implementasi Fase 9 (integrasi prediksi ke tiket)
+
+Tanggal: 6 Desember 2026.
+
+### A-22 — Ambang confidence dibaca dari `Setting`, lalu env, lalu default
+
+- **Asumsi**: urutan prioritas nilai ambang adalah `Setting.confidenceThreshold` (jika valid
+  0–1), lalu `CONFIDENCE_THRESHOLD`, lalu 0,70.
+- **Dasar**: prompt Fase 9 meminta aturan bisnis konfigurabel lewat `Setting`/`.env`.
+- **Dampak**: `getActiveConfidenceThreshold()` berada di `web/src/lib/settings.ts` (server-only,
+  mengakses Prisma). `web/src/lib/rules.ts` tetap bebas dependensi agar aman diimpor komponen
+  client yang hanya memakai `formatConfidence()`.
+- **Status**: keputusan implementasi Fase 9.
+
+### A-23 — `Correction` hanya untuk nilai final yang berbeda dari prediksi AI
+
+- **Asumsi**: persetujuan petugas atas hasil AI (nilai final = nilai AI) **tidak** ditulis ke
+  `Correction`; hanya perubahan nilai yang berbeda dari prediksi AI yang dicatat.
+- **Dasar**: laporan Fase 6 memakai jumlah `Correction` sebagai proxy kualitas model. Mencatat
+  persetujuan sebagai koreksi akan menggelembungkan angka tersebut.
+- **Dampak**: perubahan final tetap tercatat di `TicketEvent` (`REVIEW`/`KOREKSI`) untuk audit;
+  `Correction` khusus menjadi data pelatihan ulang. Untuk tiket tanpa prediksi AI
+  (`nilaiAi=null`), penetapan final manual tidak dihitung sebagai koreksi AI.
+- **Status**: keputusan implementasi Fase 9.
+
+### A-24 — Kegagalan AI dicatat sebagai `PredictionLog`, tiket tetap tersimpan
+
+- **Asumsi**: bila ml-service gagal/timeout, tiket dibuat tanpa `kategoriAi`/`prioritasAi`
+  dan tetap berstatus `BARU` + `isReviewed=false` (antrean manual). Percobaan prediksi dicatat
+  di `PredictionLog` dengan `errorCode` (`timeout`, `unavailable`, `invalid_response`,
+  `http_error`, atau `PREDICTION_FAILED`) dan `errorMessage`.
+- **Dasar**: prompt Fase 9 butir fallback; skema Fase 7 sudah menyediakan kolom error.
+- **Dampak**: kegagalan tidak menahan pembuatan tiket dan tetap terlihat di laporan kualitas.
+- **Status**: teruji dengan ml-service dimatikan lalu dinyalakan kembali.
+
+### A-25 — Analisis ulang hanya sebelum review dan bukan tiket final
+
+- **Asumsi**: tombol "Analisis ulang dengan AI" hanya tersedia untuk tiket berstatus
+  `BARU`/`DIPROSES` dan `isReviewed=false`. Setelah petugas menyimpan nilai final, hasil AI
+  tidak ditimpa lagi.
+- **Dasar**: menjaga jejak audit antara nilai AI asli dan nilai final yang sudah disetujui.
+- **Dampak**: endpoint `POST /api/tickets/[id]/reanalyze` mengembalikan 409 untuk tiket yang
+  sudah direview/final, 503 bila AI tidak tersedia, dan mencatat `TicketEvent` tipe
+  `ANALISIS_ULANG` saat berhasil. Prediksi baru tetap masuk `PredictionLog`.
+- **Status**: keputusan implementasi Fase 9.
+
+### 6.1 Hasil uji tiga skenario
+
+| Skenario | Hasil |
+|---|---|
+| Tiket normal (ml-service hidup) | 201; kategori `KETEPATAN_WAKTU` confidence 0,9392; `needsReview=false`; `PredictionLog` sukses tercatat; koreksi prioritas `MEDIUM` -> `HIGH` tercatat di `Correction` |
+| Tiket confidence rendah | 201; teks "Bagasi saya rusak..." -> `KETEPATAN_WAKTU` confidence 0,4834; `needsReview=true` dengan alasan "di bawah ambang 0,70"; koreksi kategori `KETEPATAN_WAKTU` -> `KEAMANAN` tercatat di `Correction` |
+| Tiket saat ml-service mati | 201; `ai=null`, kategori/prioritas kosong, `isReviewed=false`; `PredictionLog` gagal `errorCode=unavailable`; setelah service dinyalakan, analisis ulang 200 -> `FASILITAS` 0,9919, `PredictionLog` sukses + event `ANALISIS_ULANG` |
+| `npx tsc --noEmit` | Lulus tanpa error |
+| `npm run build` | Lulus; route `/api/tickets/[id]/reanalyze` terdaftar dinamis |

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 
 import { requireApiUser } from "@/lib/http";
 import { MlClientError, predictComplaint } from "@/lib/mlClient";
-import { evaluateReview, getConfidenceThreshold } from "@/lib/rules";
+import { evaluateReview } from "@/lib/rules";
+import { getActiveConfidenceThreshold } from "@/lib/settings";
 import { analyzeRequestSchema } from "@/lib/validation";
 import type { AnalyzeResponse } from "@/types/ai";
 
@@ -89,7 +90,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   try {
     const prediction = await predictComplaint(parsed.data);
-    const threshold = getConfidenceThreshold();
+    const threshold = await getActiveConfidenceThreshold();
     const review = evaluateReview(prediction, threshold);
     const response: AnalyzeResponse = {
       ...prediction,

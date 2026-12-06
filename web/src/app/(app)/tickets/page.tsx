@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { buttonClass } from "@/lib/ui";
-import { getConfidenceThreshold } from "@/lib/rules";
+import { getActiveConfidenceThreshold } from "@/lib/settings";
 import { listTickets, parseTicketFilters } from "@/lib/tickets";
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ export default async function TicketsPage({ searchParams }: TicketsPageProps) {
   const params = await searchParams;
   const filters = parseTicketFilters(params);
   const result = await listTickets(filters);
-  const threshold = getConfidenceThreshold();
+  const threshold = await getActiveConfidenceThreshold();
   const query = buildQuery(filters);
   const hasFilters = Boolean(
     filters.q ||

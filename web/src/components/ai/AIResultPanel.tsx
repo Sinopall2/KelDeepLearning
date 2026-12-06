@@ -5,6 +5,7 @@ import { CategoryBadge } from "@/components/ai/CategoryBadge";
 import { ConfidenceBar } from "@/components/ai/ConfidenceBar";
 import { PriorityBadge } from "@/components/ai/PriorityBadge";
 import { ProbabilityList } from "@/components/ai/ProbabilityList";
+import { ReanalyzeButton } from "@/components/tickets/ReanalyzeButton";
 import { Alert } from "@/components/ui/Alert";
 import { formatLatency } from "@/types/ticket";
 
@@ -30,6 +31,9 @@ export function AIUnavailableBanner({ action }: { action?: ReactNode }) {
 }
 
 export interface AIResultPanelProps {
+  /** Diisi hanya saat panel dipakai pada tiket yang sudah tersimpan. */
+  ticketId?: string;
+  canReanalyze?: boolean;
   kategoriAi: string | null;
   prioritasAi: string | null;
   confidenceKategori: number | null;
@@ -43,6 +47,8 @@ export interface AIResultPanelProps {
 }
 
 export function AIResultPanel({
+  ticketId,
+  canReanalyze,
   kategoriAi,
   prioritasAi,
   confidenceKategori,
@@ -142,6 +148,16 @@ export function AIResultPanel({
             </dd>
           </div>
         </dl>
+
+        {canReanalyze && ticketId ? (
+          <div className="border-t border-line pt-3">
+            <ReanalyzeButton ticketId={ticketId} />
+            <p className="mt-1.5 text-caption text-ink-subtle">
+              Gunakan bila tiket dibuat saat layanan AI tidak tersedia atau hasil AI perlu
+              diperbarui. Hanya tersedia sebelum tiket direview.
+            </p>
+          </div>
+        ) : null}
 
         <p className="text-caption text-ink-subtle">
           Prioritas hanya saran AI. Petugas menetapkan prioritas final.{" "}

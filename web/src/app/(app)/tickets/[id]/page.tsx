@@ -14,7 +14,8 @@ import { StatusAction } from "@/components/tickets/StatusAction";
 import { TicketTimeline, type TimelineEvent } from "@/components/tickets/TicketTimeline";
 import { Alert } from "@/components/ui/Alert";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { formatConfidence, getConfidenceThreshold } from "@/lib/rules";
+import { formatConfidence } from "@/lib/rules";
+import { getActiveConfidenceThreshold } from "@/lib/settings";
 import { getTicketDetail, isRiskPatternHintEnabled, parseJsonObject } from "@/lib/tickets";
 import {
   detectRiskPattern,
@@ -39,7 +40,7 @@ export default async function TicketDetailPage({ params }: TicketDetailPageProps
     notFound();
   }
 
-  const threshold = getConfidenceThreshold();
+  const threshold = await getActiveConfidenceThreshold();
   const riskHintEnabled = await isRiskPatternHintEnabled();
   const latestPrediction = ticket.predictionLogs[0] ?? null;
   const probabilitiesKategori = parseJsonObject(latestPrediction?.probabilitasKategori);
@@ -89,6 +90,8 @@ export default async function TicketDetailPage({ params }: TicketDetailPageProps
   const finalPrioritas = ticket.prioritasFinal ?? ticket.prioritasAi;
   const finalIsSementara = !ticket.isReviewed && Boolean(ticket.kategoriAi || ticket.prioritasAi);
   const canStart = Boolean(ticket.kategoriFinal && ticket.prioritasFinal && ticket.isReviewed);
+  const canReanalyze =
+    !ticket.isReviewed && ticket.status !== "SELESAI" && ticket.status !== "DITOLAK";
   const moda = ticket.moda ? MODA_TAMPIL[String(ticket.moda) as keyof typeof MODA_TAMPIL] ?? ticket.moda : "—";
 
   return (
@@ -235,6 +238,8 @@ export default async function TicketDetailPage({ params }: TicketDetailPageProps
           />
 
           <AIResultPanel
+            ticketId={ticket.id}
+            canReanalyze={canReanalyze}
             kategoriAi={ticket.kategoriAi}
             prioritasAi={ticket.prioritasAi}
             confidenceKategori={ticket.confidenceKategori}

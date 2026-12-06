@@ -1,8 +1,9 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
-import { predictComplaint } from "@/lib/mlClient";
-import { evaluateReview, getConfidenceThreshold } from "@/lib/rules";
+import { MlClientError, predictComplaint } from "@/lib/mlClient";
+import { evaluateReview } from "@/lib/rules";
+import { getActiveConfidenceThreshold } from "@/lib/settings";
 import type { MlPredictResponse } from "@/types/ai";
 import {
   formatDateKeyWib,
@@ -23,7 +24,11 @@ const DEFAULT_PER_PAGE = 10;
 
 export type ServiceResult<T> =
   | { ok: true; data: T }
-  | { ok: false; code: "NOT_FOUND" | "CONFLICT" | "VALIDATION"; message: string };
+  | {
+      ok: false;
+      code: "NOT_FOUND" | "CONFLICT" | "VALIDATION" | "AI_UNAVAILABLE";
+      message: string;
+    };
 
 function readParam(
   value: string | string[] | undefined,
@@ -325,11 +330,35 @@ export async function saveTicketPrediction(input: {
   teks: string;
   transportMode?: string;
 }): Promise<TicketAiSnapshot> {
-  const prediction: MlPredictResponse = await predictComplaint({
-    text: input.teks,
-    transport_mode: input.transportMode,
-  });
-  const threshold = getConfidenceThreshold();
+  let prediction: MlPredictResponse;
+  try {
+    prediction = await predictComplaint({
+      text: input.teks,
+      transport_mode: input.transportMode,
+    });
+  } catch (error) {
+    // Kegagalan AI tetap dicatat agar terlihat di laporan kualitas layanan.
+    // Tiket tidak diubah: kategori/prioritas tetap kosong dan masuk antrean manual.
+    const errorCode = error instanceof MlClientError ? error.code : "PREDICTION_FAILED";
+    const errorMessage =
+      error instanceof Error ? error.message : "Prediksi AI gagal tanpa pesan.";
+    try {
+      await prisma.predictionLog.create({
+        data: {
+          ticketId: input.ticketId,
+          inputTeks: input.teks,
+          isMock: false,
+          errorCode,
+          errorMessage,
+        },
+      });
+    } catch (logError) {
+      console.error("Gagal menyimpan PredictionLog kegagalan AI:", logError);
+    }
+    throw error;
+  }
+
+  const threshold = await getActiveConfidenceThreshold();
   const review = evaluateReview(prediction, threshold);
 
   await prisma.ticket.update({
@@ -376,6 +405,69 @@ export async function saveTicketPrediction(input: {
   };
 }
 
+/**
+ * Jalankan ulang prediksi AI untuk tiket yang belum final dan belum direview.
+ * Berguna untuk tiket yang dibuat saat layanan AI tidak tersedia.
+ */
+export async function reanalyzeTicket(
+  ticketId: string,
+  actorId: string,
+): Promise<ServiceResult<TicketAiSnapshot>> {
+  const ticket = await prisma.ticket.findUnique({
+    where: { id: ticketId },
+    select: { id: true, teks: true, moda: true, status: true, isReviewed: true },
+  });
+  if (!ticket) {
+    return { ok: false, code: "NOT_FOUND", message: "Tiket tidak ditemukan." };
+  }
+  if (ticket.status === "SELESAI" || ticket.status === "DITOLAK") {
+    return {
+      ok: false,
+      code: "CONFLICT",
+      message: "Tiket yang sudah final tidak dapat dianalisis ulang.",
+    };
+  }
+  if (ticket.isReviewed) {
+    return {
+      ok: false,
+      code: "CONFLICT",
+      message: "Tiket yang sudah direview tidak dapat dianalisis ulang.",
+    };
+  }
+
+  let snapshot: TicketAiSnapshot;
+  try {
+    snapshot = await saveTicketPrediction({
+      ticketId,
+      teks: ticket.teks,
+      transportMode: ticket.moda ?? undefined,
+    });
+  } catch (error) {
+    if (error instanceof MlClientError) {
+      return { ok: false, code: "AI_UNAVAILABLE", message: error.message };
+    }
+    throw error;
+  }
+
+  await prisma.ticketEvent.create({
+    data: {
+      ticketId,
+      actorId,
+      tipe: "ANALISIS_ULANG",
+      catatan: snapshot.needsReview
+        ? `Analisis ulang selesai. ${snapshot.reviewReason ?? "Perlu review petugas."}`
+        : "Analisis ulang selesai dan hasil AI diperbarui.",
+      metadata: JSON.stringify({
+        kategori: snapshot.kategoriAi,
+        prioritas: snapshot.prioritasAi,
+        confidenceKategori: snapshot.confidenceKategori,
+        isMock: snapshot.isMock,
+      }),
+    },
+  });
+
+  return { ok: true, data: snapshot };
+}
 
 export interface CorrectionInput {
   kategoriFinal: Kategori;
@@ -403,7 +495,14 @@ export async function applyCorrection(
     };
   }
 
-  const changes: Array<{ field: "kategori" | "prioritas"; nilaiLama: string | null; nilaiBaru: string; nilaiAi: string | null }> = [];
+  const changes: Array<{
+    field: "kategori" | "prioritas";
+    nilaiLama: string | null;
+    nilaiBaru: string;
+    nilaiAi: string | null;
+    /** Hanya koreksi atas prediksi AI yang dicatat di tabel Correction. */
+    isAiCorrection: boolean;
+  }> = [];
 
   if (ticket.kategoriFinal !== input.kategoriFinal) {
     changes.push({
@@ -411,6 +510,8 @@ export async function applyCorrection(
       nilaiLama: ticket.kategoriFinal,
       nilaiBaru: input.kategoriFinal,
       nilaiAi: ticket.kategoriAi,
+      isAiCorrection:
+        ticket.kategoriAi !== null && ticket.kategoriAi !== input.kategoriFinal,
     });
   }
   if (ticket.prioritasFinal !== input.prioritasFinal) {
@@ -419,8 +520,12 @@ export async function applyCorrection(
       nilaiLama: ticket.prioritasFinal,
       nilaiBaru: input.prioritasFinal,
       nilaiAi: ticket.prioritasAi,
+      isAiCorrection:
+        ticket.prioritasAi !== null && ticket.prioritasAi !== input.prioritasFinal,
     });
   }
+
+  const hasAiCorrection = changes.some((change) => change.isAiCorrection);
 
   await prisma.$transaction(async (tx) => {
     await tx.ticket.update({
@@ -451,22 +556,28 @@ export async function applyCorrection(
         ticketId: ticket.id,
         actorId: input.actorId,
         tipe: "REVIEW",
-        catatan: "Petugas menetapkan nilai final.",
-        metadata: JSON.stringify({ hasil: "direview" }),
+        catatan: hasAiCorrection
+          ? "Petugas menetapkan nilai final dan mengoreksi hasil AI."
+          : "Petugas menetapkan nilai final sesuai hasil AI.",
+        metadata: JSON.stringify({ hasil: hasAiCorrection ? "direview" : "disetujui" }),
       },
     });
 
     for (const change of changes) {
-      await tx.correction.create({
-        data: {
-          ticketId: ticket.id,
-          actorId: input.actorId,
-          field: change.field,
-          nilaiAi: change.nilaiAi,
-          nilaiFinal: change.nilaiBaru,
-          alasan: input.alasan ?? null,
-        },
-      });
+      // Koreksi hanya dicatat bila nilai final berbeda dari prediksi AI.
+      // Persetujuan atas hasil AI bukan data pelatihan ulang.
+      if (change.isAiCorrection) {
+        await tx.correction.create({
+          data: {
+            ticketId: ticket.id,
+            actorId: input.actorId,
+            field: change.field,
+            nilaiAi: change.nilaiAi,
+            nilaiFinal: change.nilaiBaru,
+            alasan: input.alasan ?? null,
+          },
+        });
+      }
       await tx.ticketEvent.create({
         data: {
           ticketId: ticket.id,

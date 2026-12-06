@@ -47,6 +47,7 @@ const TIPE_LABEL: Record<string, string> = {
   KOREKSI: "Koreksi nilai",
   STATUS: "Perubahan status",
   CATATAN: "Catatan penanganan",
+  ANALISIS_ULANG: "Analisis ulang AI",
 };
 
 const TIPE_DOT: Record<string, string> = {
@@ -55,6 +56,7 @@ const TIPE_DOT: Record<string, string> = {
   KOREKSI: "bg-feedback-warning",
   STATUS: "bg-status-diproses",
   CATATAN: "bg-ink-subtle",
+  ANALISIS_ULANG: "bg-brand-500",
 };
 
 export function TicketTimeline({ events }: { events: TimelineEvent[] }) {
