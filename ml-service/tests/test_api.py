@@ -65,3 +65,11 @@ def test_predict_rejects_text_over_limit(client):
 def test_predict_rejects_unknown_fields_type(client):
     response = client.post("/predict", json={"text": "Keluhan", "transport_mode": 123})
     assert response.status_code == 422
+
+
+def test_predict_rejects_overlong_transport_mode(client):
+    response = client.post(
+        "/predict",
+        json={"text": "Bus terlambat lebih dari satu jam.", "transport_mode": "X" * 51},
+    )
+    assert response.status_code == 422
