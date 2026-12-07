@@ -11,6 +11,7 @@ describe("parseTicketFilters", () => {
       kategori: "",
       prioritas: "",
       moda: "",
+      sumber: "",
       dari: "",
       sampai: "",
       review: "",
@@ -27,6 +28,7 @@ describe("parseTicketFilters", () => {
       kategori: "KEAMANAN",
       prioritas: "HIGH",
       moda: "PESAWAT",
+      sumber: "WARGA",
       dari: "2026-12-01",
       sampai: "2026-12-06",
       review: "needed",
@@ -41,6 +43,7 @@ describe("parseTicketFilters", () => {
       kategori: "KEAMANAN",
       prioritas: "HIGH",
       moda: "PESAWAT",
+      sumber: "WARGA",
       dari: "2026-12-01",
       sampai: "2026-12-06",
       review: "needed",
@@ -56,6 +59,7 @@ describe("parseTicketFilters", () => {
       kategori: "LAINNYA",
       prioritas: "URGENT",
       moda: "SEPEDA",
+      sumber: "BOT",
       dari: "01-12-2026",
       sampai: "2026/12/06",
       review: "selesai",
@@ -68,6 +72,7 @@ describe("parseTicketFilters", () => {
     expect(filters.kategori).toBe("");
     expect(filters.prioritas).toBe("");
     expect(filters.moda).toBe("");
+    expect(filters.sumber).toBe("");
     expect(filters.dari).toBe("");
     expect(filters.sampai).toBe("");
     expect(filters.review).toBe("");
@@ -100,13 +105,18 @@ describe("buildTicketWhere", () => {
 
     expect(where).toEqual({
       AND: [
-        { OR: [{ kode: { contains: "toilet" } }, { teks: { contains: "toilet" } }] },
+        { OR: [{ kode: { contains: "toilet" } }, { teks: { contains: "toilet" } }, { pelaporNama: { contains: "toilet" } }] },
         { status: "BARU" },
         { kategoriFinal: "KENYAMANAN" },
         { prioritasFinal: "MEDIUM" },
         { moda: "BUS" },
       ],
     });
+  });
+
+  it("memfilter tiket berdasarkan sumber", () => {
+    const where = buildTicketWhere(parseTicketFilters({ sumber: "WARGA" }));
+    expect(where).toEqual({ AND: [{ sumber: "WARGA" }] });
   });
 
   it("memakai batas hari WIB untuk filter tanggal", () => {

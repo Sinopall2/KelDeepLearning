@@ -4,12 +4,14 @@ export { KATEGORI_LABELS, PRIORITAS_LABELS };
 
 export const STATUS_LABELS = ["BARU", "DIPROSES", "SELESAI", "DITOLAK"] as const;
 export const MODA_LABELS = ["PESAWAT", "KERETA", "BUS", "ANGKOT", "KAPAL", "LAINNYA"] as const;
+export const SUMBER_LABELS = ["WARGA", "ADMIN"] as const;
 export const SORT_LABELS = ["terbaru", "terlama", "diperbarui"] as const;
 
 export type Kategori = (typeof KATEGORI_LABELS)[number];
 export type Prioritas = (typeof PRIORITAS_LABELS)[number];
 export type Status = (typeof STATUS_LABELS)[number];
 export type Moda = (typeof MODA_LABELS)[number];
+export type Sumber = (typeof SUMBER_LABELS)[number];
 export type SortKey = (typeof SORT_LABELS)[number];
 
 export const STATUS_TAMPILAN: Record<Status, string> = {
@@ -43,6 +45,11 @@ export const MODA_TAMPILAN: Record<Moda, string> = {
   LAINNYA: "Lainnya",
 };
 
+export const SUMBER_TAMPILAN: Record<Sumber, string> = {
+  WARGA: "Warga",
+  ADMIN: "Admin",
+};
+
 export function isStatus(value: string): value is Status {
   return (STATUS_LABELS as readonly string[]).includes(value);
 }
@@ -57,6 +64,10 @@ export function isPrioritas(value: string): value is Prioritas {
 
 export function isModa(value: string): value is Moda {
   return (MODA_LABELS as readonly string[]).includes(value);
+}
+
+export function isSumber(value: string): value is Sumber {
+  return (SUMBER_LABELS as readonly string[]).includes(value);
 }
 
 export function isSortKey(value: string): value is SortKey {
@@ -178,6 +189,7 @@ export interface TicketListFilters {
   kategori: string;
   prioritas: string;
   moda: string;
+  sumber: string;
   dari: string;
   sampai: string;
   review: string;
@@ -191,6 +203,8 @@ export interface TicketListItem {
   kode: string;
   teks: string;
   moda: string | null;
+  sumber: string;
+  pelaporNama: string | null;
   status: string;
   kategoriAi: string | null;
   kategoriFinal: string | null;

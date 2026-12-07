@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { MlClientError, predictComplaint } from "@/lib/mlClient";
 import { evaluateReview } from "@/lib/rules";
 import { getActiveConfidenceThreshold } from "@/lib/settings";
+import { generateTrackingToken } from "@/lib/token";
 import type { MlPredictResponse } from "@/types/ai";
 import {
   formatDateKeyWib,
@@ -12,9 +13,11 @@ import {
   isPrioritas,
   isSortKey,
   isStatus,
+  isSumber,
   type Kategori,
   type Prioritas,
   type Status,
+  type Sumber,
   type TicketListFilters,
   type TicketListItem,
 } from "@/types/ticket";
@@ -67,6 +70,7 @@ export function parseTicketFilters(
   const kategori = readParam(searchParams.kategori, 40);
   const prioritas = readParam(searchParams.prioritas, 20);
   const moda = readParam(searchParams.moda, 20);
+  const sumber = readParam(searchParams.sumber, 20);
   const dari = readParam(searchParams.dari, 10);
   const sampai = readParam(searchParams.sampai, 10);
   const review = readParam(searchParams.review, 20);
@@ -80,6 +84,7 @@ export function parseTicketFilters(
     kategori: isKategori(kategori) ? kategori : "",
     prioritas: isPrioritas(prioritas) ? prioritas : "",
     moda: isModa(moda) ? moda : "",
+    sumber: isSumber(sumber) ? sumber : "",
     dari: isDateInput(dari) ? dari : "",
     sampai: isDateInput(sampai) ? sampai : "",
     review: review === "needed" ? "needed" : "",
@@ -96,7 +101,11 @@ export function buildTicketWhere(filters: TicketListFilters): Prisma.TicketWhere
 
   if (filters.q) {
     conditions.push({
-      OR: [{ kode: { contains: filters.q } }, { teks: { contains: filters.q } }],
+      OR: [
+        { kode: { contains: filters.q } },
+        { teks: { contains: filters.q } },
+        { pelaporNama: { contains: filters.q } },
+      ],
     });
   }
   if (filters.status) {
@@ -110,6 +119,9 @@ export function buildTicketWhere(filters: TicketListFilters): Prisma.TicketWhere
   }
   if (filters.moda) {
     conditions.push({ moda: filters.moda });
+  }
+  if (filters.sumber) {
+    conditions.push({ sumber: filters.sumber });
   }
 
   const createdAt: Prisma.DateTimeFilter = {};
@@ -167,6 +179,8 @@ export async function listTickets(filters: TicketListFilters): Promise<TicketLis
       kode: true,
       teks: true,
       moda: true,
+      sumber: true,
+      pelaporNama: true,
       status: true,
       kategoriAi: true,
       kategoriFinal: true,
@@ -259,19 +273,26 @@ export interface CreateTicketInput {
   teks: string;
   moda?: string;
   pelaporNama?: string;
-  actorId: string;
+  pelaporKontak?: string;
+  sumber?: Sumber;
+  /** null untuk tiket warga yang dibuat tanpa sesi. */
+  actorId: string | null;
 }
 
 export interface CreatedTicket {
   id: string;
   kode: string;
+  trackingToken: string | null;
 }
 
 export async function createTicket(input: CreateTicketInput): Promise<CreatedTicket> {
+  const sumber: Sumber = input.sumber ?? "ADMIN";
   let lastError: unknown = null;
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const kode = await nextTicketCode();
+    // Hanya tiket warga yang bisa dicek lewat portal publik.
+    const trackingToken = sumber === "WARGA" ? generateTrackingToken() : null;
     try {
       const ticket = await prisma.ticket.create({
         data: {
@@ -279,6 +300,9 @@ export async function createTicket(input: CreateTicketInput): Promise<CreatedTic
           teks: input.teks,
           moda: input.moda ?? null,
           pelaporNama: input.pelaporNama ?? null,
+          pelaporKontak: input.pelaporKontak ?? null,
+          sumber,
+          trackingToken,
           status: "BARU",
           isReviewed: false,
           createdById: input.actorId,
@@ -287,12 +311,15 @@ export async function createTicket(input: CreateTicketInput): Promise<CreatedTic
             create: {
               actorId: input.actorId,
               tipe: "DIBUAT",
-              catatan: "Tiket dibuat melalui formulir web.",
-              metadata: JSON.stringify({ sumber: "web" }),
+              catatan:
+                sumber === "WARGA"
+                  ? "Tiket dibuat oleh warga melalui halaman publik."
+                  : "Tiket dibuat melalui formulir admin.",
+              metadata: JSON.stringify({ sumber: sumber.toLowerCase() }),
             },
           },
         },
-        select: { id: true, kode: true },
+        select: { id: true, kode: true, trackingToken: true },
       });
       return ticket;
     } catch (error) {

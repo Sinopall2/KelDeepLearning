@@ -2,12 +2,17 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { SESSION_COOKIE } from "@/lib/session-constants";
 
-const PUBLIC_PATHS = new Set(["/login"]);
+/** Hanya halaman publik yang boleh diakses tanpa sesi admin. */
+const PUBLIC_PATHS = new Set(["/", "/login", "/keluhan", "/cek-status"]);
 
 export function middleware(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
 
-  if (PUBLIC_PATHS.has(pathname) || pathname.startsWith("/api/auth/")) {
+  if (
+    PUBLIC_PATHS.has(pathname) ||
+    pathname.startsWith("/api/auth/") ||
+    pathname.startsWith("/api/public/")
+  ) {
     return NextResponse.next();
   }
 

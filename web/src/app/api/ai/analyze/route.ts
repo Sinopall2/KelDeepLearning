@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireApiUser } from "@/lib/http";
+import { requireApiAdmin } from "@/lib/http";
 import { MlClientError, predictComplaint } from "@/lib/mlClient";
 import { evaluateReview } from "@/lib/rules";
 import { getActiveConfidenceThreshold } from "@/lib/settings";
@@ -63,7 +63,7 @@ function handleMlError(error: unknown): NextResponse {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const guard = await requireApiUser();
+  const guard = await requireApiAdmin();
   if (!guard.ok) {
     return guard.response;
   }
