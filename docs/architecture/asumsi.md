@@ -102,7 +102,7 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
 
 ### A-07 — Prioritas selalu saran, tanpa ambang otomatis
 
-- **Asumsi**: label prioritas AI tidak pernah menjadi `prioritasFinal` tanpa persetujuan petugas.
+- **Asumsi**: label prioritas AI tidak pernah menjadi `prioritasFinal` tanpa persetujuan admin.
 - **Dasar**: F1-Macro prioritas hanya 0,4828–0,4936 (Accuracy 0,4673–0,4984) pada semua model; kelas LOW/MEDIUM sering tertukar
   (128 `MEDIUM→LOW` dan 88 `LOW→MEDIUM` pada 326 kesalahan IndoBERT).
 - **Dampak**: UI menampilkan chip "Saran AI" dan disclaimer; dashboard/laporan memakai nilai final.
@@ -134,10 +134,13 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
 
 ### A-11 — Auth sederhana dengan akun seed
 
-- **Asumsi**: Auth.js Credentials + hash password; dua peran (`admin`, `petugas`); akun demo fiktif
-  (`admin@demo.local`, `petugas@demo.local`) dengan password yang hanya untuk demo.
-- **Dasar**: prompt mengizinkan Auth.js atau JWT sederhana.
-- **Dampak**: tidak ada registrasi publik; admin membuat akun petugas (dapat ditunda bila waktu terbatas).
+- **Asumsi**: sesi cookie bertanda tangan + hash password; hanya peran `admin` yang memiliki akun;
+  akun demo fiktif `admin@demo.local` dengan password yang hanya untuk demo. Warga memakai portal
+  publik tanpa akun.
+- **Dasar**: prompt mengizinkan auth sederhana; kebutuhan baru memisahkan admin (login) dan warga
+  (tanpa login).
+- **Dampak**: tidak ada registrasi publik dan tidak ada akun warga; warga hanya dapat mengirim
+  keluhan dan mengecek status tiketnya sendiri.
 - **Status**: ditetapkan; detail di `docs/requirements/peran_dan_hak_akses.md`.
 
 ### A-12 — Zona waktu dan format tanggal
@@ -183,7 +186,7 @@ Ini menjadi dasar pemetaan indeks → label di `predictor.py`.
 ### A-17 — Nilai final sementara diisi dari AI saat tiket dibuat
 
 - **Asumsi**: `kategoriFinal` dan `prioritasFinal` diisi nilai AI saat pembuatan tiket, tetapi
-  `isReviewed=false` dan UI memberi label "Sementara · Saran AI" sampai petugas menyetujui/mengoreksi.
+  `isReviewed=false` dan UI memberi label "Sementara · Saran AI" sampai admin menyetujui/mengoreksi.
 - **Dasar**: dashboard/laporan membutuhkan nilai untuk agregasi sejak tiket masuk; memisahkan
   `kategoriAi`/`prioritasAi` (tidak berubah) dari field final (dapat berubah) tetap menjaga audit.
 - **Dampak**: laporan wajib menampilkan cakupan review; nilai sementara tidak boleh disebut
@@ -422,7 +425,7 @@ Tanggal: 6 Desember 2026.
 
 ### A-23 — `Correction` hanya untuk nilai final yang berbeda dari prediksi AI
 
-- **Asumsi**: persetujuan petugas atas hasil AI (nilai final = nilai AI) **tidak** ditulis ke
+- **Asumsi**: persetujuan admin atas hasil AI (nilai final = nilai AI) **tidak** ditulis ke
   `Correction`; hanya perubahan nilai yang berbeda dari prediksi AI yang dicatat.
 - **Dasar**: laporan Fase 6 memakai jumlah `Correction` sebagai proxy kualitas model. Mencatat
   persetujuan sebagai koreksi akan menggelembungkan angka tersebut.
@@ -444,13 +447,76 @@ Tanggal: 6 Desember 2026.
 ### A-25 — Analisis ulang hanya sebelum review dan bukan tiket final
 
 - **Asumsi**: tombol "Analisis ulang dengan AI" hanya tersedia untuk tiket berstatus
-  `BARU`/`DIPROSES` dan `isReviewed=false`. Setelah petugas menyimpan nilai final, hasil AI
+  `BARU`/`DIPROSES` dan `isReviewed=false`. Setelah admin menyimpan nilai final, hasil AI
   tidak ditimpa lagi.
 - **Dasar**: menjaga jejak audit antara nilai AI asli dan nilai final yang sudah disetujui.
 - **Dampak**: endpoint `POST /api/tickets/[id]/reanalyze` mengembalikan 409 untuk tiket yang
   sudah direview/final, 503 bila AI tidak tersedia, dan mencatat `TicketEvent` tipe
   `ANALISIS_ULANG` saat berhasil. Prediksi baru tetap masuk `PredictionLog`.
 - **Status**: keputusan implementasi Fase 9.
+
+### A-26 — Pengguna lama berperan `petugas` dipromosikan menjadi `admin`
+
+- **Asumsi**: seluruh baris `User` dengan `peran='petugas'` diubah menjadi `admin`, bukan dihapus.
+- **Dasar**: menjaga relasi audit (`createdBy`, `updatedBy`, `TicketEvent.actorId`,
+  `Correction.actorId`) dan tidak menghilangkan riwayat penanganan.
+- **Dampak**: migrasi SQLite menulis ulang tabel `User` dengan `CASE WHEN peran='petugas' THEN
+  'admin'`; kode aplikasi hanya mengenal `admin`.
+- **Status**: diterapkan pada migrasi `20261207150021_peran_warga_publik`.
+
+### A-27 — `trackingToken` hanya untuk tiket `WARGA`
+
+- **Asumsi**: `trackingToken` nullable dan unik; dibuat 24 byte acak base64url (±192 bit) hanya
+  saat `sumber='WARGA'`. Tiket `ADMIN` tidak memiliki token.
+- **Dasar**: mencegah tiket lama/admin diakses lewat portal publik dan menghindari token yang tidak
+  pernah dipakai.
+- **Dampak**: `/api/public/status` selalu memfilter `sumber='WARGA'` dan `trackingToken != null`;
+  tabrakan token ditangani dengan retry pembuatan tiket.
+- **Status**: keputusan implementasi.
+
+### A-28 — Catatan publik diambil dari event `STATUS` terakhir
+
+- **Asumsi**: "catatan publik" adalah `TicketEvent.catatan` pada event bertipe `STATUS` terakhir;
+  event `CATATAN` internal tidak pernah diekspos.
+- **Dasar**: catatan status ditulis admin untuk konteks penanganan dan aman ditampilkan; catatan
+  internal dapat memuat informasi operasional.
+- **Dampak**: bila belum ada catatan status, dipakai pesan umum per status; panjang catatan
+  dibatasi 500 karakter.
+- **Status**: keputusan implementasi.
+
+### A-29 — Rate limit publik disimpan di memori
+
+- **Asumsi**: kiriman keluhan dibatasi 5 per 10 menit per IP dan cek status 20 per 10 menit per IP,
+  disimpan di `Map` proses Node.js.
+- **Dasar**: demo satu instance; menghindari dependensi Redis.
+- **Dampak**: batas tidak dibagi antar-instance dan hilang saat server restart. Keterbatasan ini
+  dicatat di README. Untuk produksi, gunakan penyimpanan bersama.
+- **Status**: keputusan implementasi; batas dapat diubah di route publik.
+
+### A-30 — Honeypot dan pesan error generik
+
+- **Asumsi**: field `website` adalah honeypot; bila terisi, endpoint mengembalikan 400 generik.
+  Kode/token yang salah atau tidak ada sama-sama menghasilkan 404 generik.
+- **Dasar**: mengurangi spam bot dan mencegah enumerasi tiket.
+- **Dampak**: tidak ada perbedaan pesan antara "kode tidak ditemukan" dan "token salah".
+- **Status**: keputusan implementasi.
+
+### A-31 — Token tidak dimasukkan ke URL
+
+- **Asumsi**: tautan dari halaman sukses hanya membawa `kode`; token harus diketik ulang di
+  `/cek-status`.
+- **Dasar**: token di URL dapat bocor lewat riwayat browser, log server, atau header Referer.
+- **Dampak**: warga perlu menyalin token; tombol "Salin token" disediakan.
+- **Status**: keputusan implementasi.
+
+### A-32 — Prompt master dan label kategori tetap historis
+
+- **Asumsi**: `docs/PROMPT_SYSTEM_ENGINEER_TAHAP5.md` dibiarkan sebagai prompt historis dan tidak
+  ditulis ulang; label kategori `PELAYANAN_PETUGAS` serta kata kunci `petugas` pada mock predictor
+  tidak berubah karena merujuk pada kategori keluhan, bukan peran pengguna.
+- **Dasar**: label adalah bagian dari model dan dataset evaluasi (read-only).
+- **Dampak**: dokumen dan UI peran memakai istilah Admin/Warga, sedangkan label kategori tetap.
+- **Status**: dicatat; penyimpangan dari prompt lama dijelaskan di dokumen ini.
 
 ### 6.1 Hasil uji tiga skenario
 

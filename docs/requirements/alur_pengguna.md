@@ -1,7 +1,11 @@
 # Alur Pengguna
 
-Diagram di bawah memakai Mermaid. Alur utama: **buat tiket → AI klasifikasi → review petugas →
-penanganan → selesai/ditolak**. Semua istilah UI berbahasa Indonesia.
+Diagram di bawah memakai Mermaid. Ada dua alur utama:
+
+1. **Warga** (tanpa login): kirim keluhan → dapat kode + token → cek status.
+2. **Admin** (login): review tiket → koreksi → penanganan → selesai/ditolak.
+
+Semua istilah UI berbahasa Indonesia.
 
 ---
 
@@ -9,33 +13,71 @@ penanganan → selesai/ditolak**. Semua istilah UI berbahasa Indonesia.
 
 ```mermaid
 flowchart LR
-    L["/login"] --> D["/dashboard"]
+    H["/ (beranda publik)"] --> K["/keluhan"]
+    H --> C["/cek-status"]
+    H --> L["/login"]
+    K --> C
+    L --> D["/dashboard"]
     D --> T["/tickets"]
     D --> A["/analisis"]
     D --> R["/laporan"]
     T --> TD["/tickets/[id]"]
-    A -->|"Buat tiket dari analisis"| TN["/tickets/baru"]
+    A -->|"Buat tiket dari analisis"| TN["/tickets/new"]
     T -->|"Tombol Buat Tiket"| TN
     TN --> TD
-    R -->|"Panel Evaluasi Model"| R
-    D --> S["/pengaturan (admin)"]
+    D --> S["/pengaturan"]
 ```
 
 ---
 
-## 2. Alur utama pembuatan dan penanganan tiket
+## 2. Alur warga: kirim keluhan dan cek status
 
 ```mermaid
 flowchart TD
-    START(["Petugas login"]) --> DASH["Dashboard"]
+    MULAI(["Warga buka /"]) --> PILIH{"Mau apa?"}
+    PILIH -->|"Kirim keluhan"| FORM["/keluhan<br/>nama wajib, kontak opsional,<br/>moda, teks 20–1000"]
+    PILIH -->|"Cek status"| CEK["/cek-status<br/>kode + token"]
+
+    FORM --> VALID{"Validasi + honeypot +<br/>rate limit per IP"}
+    VALID -->|"Gagal"| ERROR["Pesan generik<br/>tanpa detail internal"]
+    ERROR --> FORM
+    VALID -->|"Lolos"| SIMPAN["POST /api/public/keluhan<br/>sumber = WARGA, status = BARU<br/>createdById = null<br/>trackingToken acak"]
+    SIMPAN --> AI{"Service AI tersedia?"}
+    AI -->|"Ya"| PRED["Simpan hasil AI<br/>+ PredictionLog"]
+    AI -->|"Tidak"| TANPA["Tiket tetap tersimpan<br/>kategori/prioritas kosong"]
+    PRED --> HASIL["Respons: kode + token + pesan"]
+    TANPA --> HASIL
+    HASIL --> SIMPAN_TOKEN["Warga menyimpan<br/>kode dan token"]
+    SIMPAN_TOKEN --> CEK
+
+    CEK --> CEKAPI["GET /api/public/status<br/>kode + token"]
+    CEKAPI --> COCOK{"Token cocok?"}
+    COCOK -->|"Tidak"| GENERIK["404 generik<br/>tanpa membedakan penyebab"]
+    COCOK -->|"Ya"| TAMPIL["Tampilkan status +<br/>catatan publik saja"]
+```
+
+Catatan privasi:
+
+- Respons publik hanya berisi kode, token, dan pesan sukses. Hasil AI tidak pernah dikirim.
+- `/cek-status` tidak menampilkan nama, kontak, teks penuh, hasil AI, atau aktor.
+- Token tidak dimasukkan ke URL; hanya kode yang boleh ada di query untuk pratinjau.
+
+---
+
+## 3. Alur admin: pembuatan dan penanganan tiket
+
+```mermaid
+flowchart TD
+    START(["Admin login"]) --> DASH["Dashboard"]
     DASH --> PILIH{"Sumber tiket?"}
-    PILIH -->|"Keluhan masuk"| FORM["Form buat tiket<br/>(teks + moda opsional)"]
+    PILIH -->|"Keluhan warga masuk"| ANTREAN["Tiket WARGA di /tickets"]
+    PILIH -->|"Input manual"| FORM["Form buat tiket admin<br/>(teks + moda opsional)"]
     PILIH -->|"Coba dulu"| ANALISIS["Halaman Analisis Pesan AI"]
     ANALISIS -->|"Buat tiket dari analisis"| FORM
 
     FORM --> VALID{"Validasi input<br/>(Zod)"}
     VALID -->|"Tidak valid"| FORM
-    VALID -->|"Valid"| SIMPAN["Simpan tiket<br/>(status BARU)"]
+    VALID -->|"Valid"| SIMPAN["Simpan tiket<br/>(sumber ADMIN, status BARU)"]
     SIMPAN --> AI{"Service AI tersedia?"}
 
     AI -->|"Ya"| PRED["POST /predict<br/>kategori + prioritas + confidence"]
@@ -46,11 +88,11 @@ flowchart TD
     SIMPAN2 --> CEK{"Kategori confidence<br/>&lt; 0,70?"}
     CEK -->|"Ya"| REVIEW["isReviewed = false<br/>badge: Perlu Review"]
     CEK -->|"Tidak"| READY["isReviewed = false<br/>menunggu review rutin"]
-    REVIEW --> ANTREAN["Antrean tiket"]
+    REVIEW --> ANTREAN
     READY --> ANTREAN
 
-    ANTREAN --> DETAIL["Petugas buka detail tiket"]
-    DETAIL --> PERIKSA["Periksa teks,<br/>hasil AI, confidence,<br/>hint pola rawan"]
+    ANTREAN --> DETAIL["Admin buka detail tiket"]
+    DETAIL --> PERIKSA["Periksa teks, sumber,<br/>hasil AI, confidence,<br/>hint pola rawan"]
     PERIKSA --> KOREKSI{"Kategori/prioritas<br/>perlu dikoreksi?"}
     KOREKSI -->|"Ya"| FORM2["Ubah kategori/prioritas final<br/>+ alasan (opsional)"]
     KOREKSI -->|"Tidak"| SETUJU["Setujui nilai AI"]
@@ -67,11 +109,11 @@ flowchart TD
 
 ---
 
-## 3. Alur analisis mandiri (tanpa menyimpan tiket)
+## 4. Alur analisis mandiri (tanpa menyimpan tiket)
 
 ```mermaid
 sequenceDiagram
-    actor P as Petugas
+    actor P as Admin
     participant W as Web (Next.js)
     participant API as /api/ai/analyze
     participant ML as ml-service
@@ -100,11 +142,11 @@ sequenceDiagram
 
 ---
 
-## 4. Alur fallback saat AI tidak tersedia
+## 5. Alur fallback saat AI tidak tersedia
 
 ```mermaid
 flowchart TD
-    MULAI(["Petugas membuat tiket"]) --> PANGGIL["Web memanggil ml-service"]
+    MULAI(["Warga atau admin membuat tiket"]) --> PANGGIL["Web memanggil ml-service"]
     PANGGIL --> STATUS{"Respons?"}
     STATUS -->|"200"| SUKSES["Simpan prediksi asli<br/>isMock = false"]
     STATUS -->|"Timeout / 5xx / koneksi gagal"| RETRY["Retry 1x"]
@@ -112,7 +154,7 @@ flowchart TD
     STATUS2 -->|"Ya"| SUKSES
     STATUS2 -->|"Tidak"| GAGAL["Tiket tetap disimpan<br/>kategori/prioritas = null<br/>status BARU, manual"]
     GAGAL --> UI["Detail tiket:<br/>- banner AI tidak tersedia<br/>- form kategori/prioritas manual<br/>- tombol Coba lagi"]
-    UI --> LANJUT["Petugas mengisi manual<br/>lalu menangani seperti biasa"]
+    UI --> LANJUT["Admin mengisi manual<br/>lalu menangani seperti biasa"]
 
     subgraph "Model tidak ada saat startup"
         M1["ml-service start"] --> M2{"Folder model lengkap?"}
@@ -122,9 +164,12 @@ flowchart TD
     end
 ```
 
+Catatan: tiket warga tetap tersimpan walaupun AI gagal. Warga tidak diberi tahu detail
+kegagalan AI; admin melihat penanda manual di antrean.
+
 ---
 
-## 5. Alur review dan koreksi (detail)
+## 6. Alur review dan koreksi (detail)
 
 ```mermaid
 flowchart LR
@@ -133,7 +178,7 @@ flowchart LR
     B -->|"Pola rawan"| R2["Badge: Perlu Review<br/>+ hint frasa pemicu"]
     B -->|"AI mati"| R3["Badge: Perlu Review<br/>alasan: klasifikasi manual"]
     B -->|"Confidence tinggi"| R4["Review rutin"]
-    R1 --> C["Petugas memeriksa"]
+    R1 --> C["Admin memeriksa"]
     R2 --> C
     R3 --> C
     R4 --> C
@@ -147,12 +192,12 @@ flowchart LR
 
 ---
 
-## 6. Alur data prediksi ke laporan
+## 7. Alur data prediksi ke laporan
 
 ```mermaid
 flowchart LR
     AI["Prediksi AI<br/>(kategoriAi, prioritasAi,<br/>confidence, modelVersion)"] --> TIKET["Ticket"]
-    TIKET --> FINAL["Nilai final petugas<br/>(kategoriFinal, prioritasFinal)"]
+    TIKET --> FINAL["Nilai final admin<br/>(kategoriFinal, prioritasFinal)"]
     FINAL --> DASH["Dashboard"]
     FINAL --> LAP["Laporan periodik"]
     TIKET --> KOR["Correction<br/>(AI vs final)"]
@@ -170,13 +215,13 @@ Catatan:
 
 ---
 
-## 7. Alur login dan sesi
+## 8. Alur login dan sesi admin
 
 ```mermaid
 sequenceDiagram
-    actor P as Pengguna
+    actor P as Admin
     participant W as Web
-    participant Auth as Auth.js
+    participant Auth as Session API
     participant DB as Database
 
     P->>W: Buka halaman terproteksi
@@ -195,7 +240,9 @@ sequenceDiagram
             W-->>P: Pesan "Email atau password salah"
         end
     else Sudah login
-        Auth-->>W: Sesi valid (peran)
+        Auth-->>W: Sesi valid
         W-->>P: Tampilkan halaman
     end
 ```
+
+Warga tidak memiliki akun dan tidak pernah melewati alur ini.

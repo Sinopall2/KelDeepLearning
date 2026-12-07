@@ -15,7 +15,7 @@ Dua proses, tanpa Docker:
 
 ```mermaid
 flowchart LR
-    U["Browser<br/>(petugas / admin)"] -->|HTTPS| N["Next.js App Router<br/>web/<br/>(UI + Route Handlers)"]
+    U["Browser<br/>(admin / warga)"] -->|HTTPS| N["Next.js App Router<br/>web/<br/>(UI + Route Handlers)"]
     N -->|Prisma| D[("SQLite<br/>web/prisma/dev.db")]
     N -->|"POST /predict<br/>GET /health"| M["FastAPI<br/>ml-service/<br/>(satu proses)"]
     M --> K["IndoBERT kategori<br/>indobert_B_kategori"]
@@ -40,7 +40,7 @@ flowchart LR
 | Database | SQLite (`file:./dev.db`) | Tanpa instalasi server; cukup untuk demo. Skema dijaga portabel. |
 | Grafik | Recharts | Komponen chart React ringan untuk dashboard & laporan. |
 | Validasi | Zod | Validasi input API dan form dengan satu skema. |
-| Auth | Auth.js (Credentials) | Sesi + peran `admin` / `petugas`; tanpa penyedia eksternal. |
+| Auth | Sesi cookie + bcrypt | Hanya peran `admin` yang login; warga memakai portal publik tanpa akun. |
 | Service AI | FastAPI + transformers + torch | Format model hasil fine-tuning adalah PyTorch/Hugging Face; CPU/GPU otomatis. |
 
 Bahasa UI: **Indonesia**. Nama kelas, status, dan pesan galat juga berbahasa Indonesia.
@@ -126,10 +126,10 @@ Catatan penting:
 | Aturan | Nilai default | Sumber konfigurasi |
 |---|---|---|
 | Ambang confidence kategori → perlu review | `0.70` | `CONFIDENCE_THRESHOLD` / tabel `Setting` |
-| Prioritas | selalu "Saran AI", dapat diubah petugas | aturan tetap |
+| Prioritas | selalu "Saran AI", dapat diubah admin | aturan tetap |
 | Service AI gagal | tiket tersimpan, kategori/prioritas kosong, masuk antrean manual | aturan tetap |
 | Nilai final saat tiket dibuat | `kategoriFinal`/`prioritasFinal` = nilai AI sebagai **nilai sementara**; `isReviewed=false`; `null` bila AI gagal | aturan tetap |
-| Koreksi petugas | disimpan di `Correction` (nilai AI vs final) | aturan tetap |
+| Koreksi admin | disimpan di `Correction` (nilai AI vs final) | aturan tetap |
 | Nilai final untuk dashboard/laporan | `kategoriFinal` / `prioritasFinal` + tampilkan cakupan review | aturan tetap |
 
 Status tiket: `BARU → DIPROSES → SELESAI / DITOLAK` (lihat `docs/requirements/status_tiket.md`).
@@ -139,7 +139,7 @@ agar tidak ada dua sumber kebenaran. Tiket berstatus `BARU` dengan penanda ini t
 
 **Semantik nilai sementara:** saat tiket dibuat, `kategoriFinal` dan `prioritasFinal` diisi nilai AI
 agar dashboard/laporan langsung bermakna, tetapi `isReviewed=false` menandai bahwa nilai itu
-belum dikonfirmasi manusia. UI tetap menampilkan prioritas sebagai "Saran AI" sampai petugas
+belum dikonfirmasi manusia. UI tetap menampilkan prioritas sebagai "Saran AI" sampai admin
 menyetujui/mengoreksi. Dashboard dan laporan wajib menampilkan cakupan review (mis. "38 dari 52
 tiket sudah direview") agar nilai sementara tidak disalahartikan sebagai keputusan final.
 Bila AI gagal, kedua field tetap `null` dan tiket masuk antrean manual.
@@ -157,11 +157,13 @@ Bila AI gagal, kedua field tetap `null` dan tiket masuk antrean manual.
 | ADR-05 | "Perlu Review" = `isReviewed=false`, bukan status baru | Menghindari state ganda; sesuai field Fase 7 | UI memetakan `BARU + !isReviewed` → badge "Perlu Review" |
 | ADR-06 | Simpan probabilitas + `modelVersion` per prediksi | Audit, analisis koreksi, reproduksibilitas | `PredictionLog` dan `Ticket` menyimpan JSON/string versi |
 | ADR-07 | Mock predictor hanya bila model tidak ada/gagal | Demo tetap jalan tanpa model 950 MB | UI wajib menampilkan **MODE DEMO**; `is_mock=true` |
-| ADR-08 | Auth.js Credentials, peran `admin`/`petugas` | Cukup untuk tugas; tanpa vendor eksternal | Hash password (bcrypt/argon2); akun demo di seed |
+| ADR-08 | Sesi cookie + bcrypt, peran `admin`; warga tanpa akun | Cukup untuk tugas; memisahkan portal publik dari area admin | Hash password (bcrypt); akun demo admin di seed; endpoint publik dibatasi |
 | ADR-09 | Recharts + Zod | Ringan, umum, tervalidasi | Chart di client component; skema API di `lib/validation.ts` |
 | ADR-10 | Panel evaluasi membaca CSV Tahap 4 | Angka tunggal sumber kebenaran | File read-only; jangan menyalin angka ke kode |
 | ADR-11 | Petunjuk pola rawan (opsional) | Tiga pola kesalahan dominan di Skenario B | Hanya pengingat visual; tidak mengubah prediksi |
 | ADR-12 | Tidak menampilkan klaim akurasi di UI operasional | Menghindari misleading | Akurasi hanya di panel evaluasi + catatan sintetis |
+| ADR-13 | Portal publik terpisah dari area admin | Warga hanya butuh kirim keluhan dan cek status | Hanya `/`, `/keluhan`, `/cek-status`, `/login` yang publik; endpoint lain menolak tanpa sesi |
+| ADR-14 | Token acak + rate limit in-memory untuk endpoint publik | Mencegah enumerasi dan spam tanpa infrastruktur tambahan | Token 24 byte; honeypot; batas 5/10 menit (kiriman) dan 20/10 menit (cek status); tidak dibagi antar-instance |
 
 ### ADR-11 — petunjuk pola rawan
 
@@ -211,7 +213,7 @@ admin lewat halaman Pengaturan (tabel `Setting`) pada fase berikutnya.
 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
-| Prioritas tidak andal (F1-Macro ≈ 0.48) | Salah prioritas | Selalu "Saran AI"; tampilkan semua probabilitas; petugas mengubah; laporan menghitung koreksi |
+| Prioritas tidak andal (F1-Macro ≈ 0.48) | Salah prioritas | Selalu "Saran AI"; tampilkan semua probabilitas; admin mengubah; laporan menghitung koreksi |
 | Tiga pola kesalahan kategori | Salah kategori meski confidence tinggi | Ambang 0.70 + hint pola rawan + koreksi tersimpan |
 | Model 950 MB, butuh RAM | Service gagal start di laptop kecil | Singleton, `low_cpu_mem_usage`, dokumentasi 4 GB, fallback manual |
 | Data sintetis Skenario A | Klaim akurasi berlebihan | Skor 1.0 hanya di panel evaluasi dengan catatan |

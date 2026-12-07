@@ -7,6 +7,10 @@ Aturan tetap untuk proyek ini. Tugas rinci per fase ada di `docs/PROMPT_SYSTEM_E
 - `ml-service/`: satu-satunya bagian Python (FastAPI + transformers + torch). Hanya `/predict` dan `/health`.
 - Tanpa Docker kecuali diminta.
 
+## Peran
+- **ADMIN**: login; akses penuh (tiket, koreksi, status, dashboard, laporan, AI, pengaturan).
+- **WARGA**: tanpa login; hanya `/`, `/keluhan`, `/cek-status`. Tidak ada akun/baris `User` untuk warga.
+
 ## Model produksi
 - Kategori: `ml-service/models/indobert_B_kategori/`
 - Prioritas: `ml-service/models/indobert_A_prioritas/` (hanya "Saran AI", F1-Macro ≈ 0.48)

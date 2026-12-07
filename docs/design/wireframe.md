@@ -25,7 +25,7 @@ Legenda: `[ ]` tombol, `( )` input, `{ }` badge/chip, `▾` dropdown, `≡` menu
 |  ≡ Pengaturan *      |                                                                   |
 |                      |                                                                   |
 |  ------------------  |                                                                   |
-|  Rina (Petugas)      |                                                                   |
+|  Budi (Admin)        |                                                                   |
 |  [Keluar]            |                                                                   |
 +----------------------+-------------------------------------------------------------------+
    sidebar 256 px                        konten, max-width 1280 px, padding 24–32 px
@@ -75,7 +75,8 @@ Legenda: `[ ]` tombol, `( )` input, `{ }` badge/chip, `▾` dropdown, `≡` menu
 |                  |                       |                  |
 |                  |   Akun demo:          |                  |
 |                  |   admin@demo.local    |                  |
-|                  |   petugas@demo.local  |                  |
+|                  |                       |                  |
+|                  |   [← Beranda publik]  |                  |
 |                  +-----------------------+                  |
 |                                                             |
 +-------------------------------------------------------------+
@@ -238,7 +239,7 @@ Filter panel (desktop: baris kedua; mobile: drawer):
 - Probabilitas semua kelas dalam bar horizontal + angka (bisa dilipat).
 - Tombol status dinonaktifkan bila prasyarat belum terpenuhi, dengan tooltip alasan.
 - Catatan wajib untuk SELESAI/DITOLAK; hitungan karakter terlihat.
-- Konflik update: banner "Tiket telah diperbarui petugas lain. Muat ulang."
+- Konflik update: banner "Tiket telah diperbarui admin lain. Muat ulang."
 - AI tidak tersedia: panel Hasil AI menampilkan "Tidak ada prediksi" + form manual;
   lencana `manual`; tombol "Coba lagi".
 
@@ -338,7 +339,7 @@ Filter panel (desktop: baris kedua; mobile: drawer):
 | +---------------------------------------------------------------------------+ |
 | | Kualitas AI di Produksi                                                   | |
 | | Tiket direview: 38   Koreksi kategori: 9 (23,7%)   Koreksi prioritas: 14  | |
-| | ℹ Ini proxy koreksi petugas, bukan F1.                                    | |
+| | ℹ Ini proxy koreksi admin, bukan F1.                                    | |
 | +---------------------------------------------------------------------------+ |
 |                                                                               |
 | +---------------------------------------------------------------------------+ |
@@ -410,3 +411,106 @@ Filter panel (desktop: baris kedua; mobile: drawer):
 | Analisis | 2 kolom | 2 kolom sempit | 1 kolom (hasil di bawah) |
 | Laporan | Chart 2 kolom | Chart 1–2 kolom | 1 kolom, tabel scroll |
 | Form | 2 kolom | 1–2 kolom | 1 kolom, tombol full width |
+| Portal publik | 2 kolom kartu | 2 kolom kartu | 1 kolom, tombol full width |
+
+---
+
+## 11. Beranda publik — `/`
+
+```
++-----------------------------------------------------------------------+
+| AI Ticket · Layanan Keluhan Transportasi                              |
+| [Sampaikan Keluhan] [Cek Status]                    [Login Admin]      |
++-----------------------------------------------------------------------+
+|                                                                       |
+|  LAYANAN KELUHAN TRANSPORTASI                                         |
+|  Sampaikan keluhan Anda, pantau penanganannya.                        |
+|  [ Sampaikan Keluhan ]  [ Cek Status Tiket ]                          |
+|                                                                       |
+|  +---------------------------+  +---------------------------+         |
+|  | Untuk Warga               |  | Untuk Admin Layanan       |         |
+|  | • kirim tanpa akun        |  | • tinjau tiket            |         |
+|  | • simpan kode + token     |  | • koreksi hasil AI        |         |
+|  | • cek status kapan saja   |  | • dashboard & laporan     |         |
+|  |                           |  | [ Login Admin ]           |         |
+|  +---------------------------+  +---------------------------+         |
+|                                                                       |
+|  ! Jangan mencantumkan data sensitif (NIK, nomor kartu, alamat).      |
++-----------------------------------------------------------------------+
+```
+
+- Dua pintu utama terlihat di atas lipatan layar.
+- Jika admin sudah login, kartu admin menampilkan tautan **Buka Dashboard**.
+- Tanpa sidebar admin; hanya header publik dan footer.
+
+---
+
+## 12. Form keluhan publik — `/keluhan`
+
+```
++-----------------------------------------------------------------------+
+| ← Kembali ke beranda                                                  |
+| Sampaikan Keluhan                                                     |
+| Isi formulir berikut… tidak perlu membuat akun.                       |
+|                                                                       |
+| +-------------------------------------------------------------------+ |
+| | Nama *                  | Kontak (opsional)                       | |
+| | (                    )  | (                                     )  | |
+| |                         |                                        | |
+| | Moda transportasi       |                                        | |
+| | (Pilih moda ▾)          |                                        | |
+| |                                                                   | |
+| | Teks keluhan *                                 20/1000           | |
+| | (                                                             )   | |
+| | (                                                             )   | |
+| | ! Jangan mencantumkan data sensitif.                              | |
+| |                                                                   | |
+| |                              [ Batal ]  [ Kirim keluhan ]         | |
+| +-------------------------------------------------------------------+ |
++-----------------------------------------------------------------------+
+```
+
+Setelah sukses:
+
+```
++-----------------------------------------------------------------------+
+| ✓ Keluhan berhasil dikirim                                            |
+| Kode tiket:  TKT-20261207-0001                                        |
+| Token:       Xy7… (acak)                         [ Salin token ]      |
+| Simpan token ini; hanya ditampilkan sekali.                           |
+| [ Cek status tiket ]  [ Kirim keluhan lain ]                          |
++-----------------------------------------------------------------------+
+```
+
+- Field honeypot tersembunyi; tidak terlihat dan tidak dapat difokus keyboard.
+- Batas teks 20–1000 karakter; penghitung karakter di kanan bawah.
+- Token **tidak** dimasukkan ke URL tautan cek status.
+
+---
+
+## 13. Cek status publik — `/cek-status`
+
+```
++-----------------------------------------------------------------------+
+| ← Kembali ke beranda                                                  |
+| Cek Status Tiket                                                      |
+| Masukkan kode tiket dan token yang Anda terima.                       |
+|                                                                       |
+| +-------------------------------------------------------------------+ |
+| | Kode tiket *   ( TKT-20261207-0001                             )  | |
+| | Token status * (                                               )  | |
+| |                              [ Cek status ]                       | |
+| +-------------------------------------------------------------------+ |
+|                                                                       |
+| +-------------------------------------------------------------------+ |
+| | Kode tiket: TKT-20261207-0001                  { Diproses }        | |
+| | ----------------------------------------------------------------- | |
+| | Catatan publik:                                                   | |
+| | Keluhan sedang ditangani oleh admin layanan.                      | |
+| +-------------------------------------------------------------------+ |
++-----------------------------------------------------------------------+
+```
+
+- Hasil hanya memuat kode, status, dan catatan publik.
+- Nama, kontak, teks penuh, hasil AI, dan aktor tidak pernah ditampilkan.
+- Kode/token salah → pesan generik yang sama.

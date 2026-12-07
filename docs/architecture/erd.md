@@ -30,7 +30,7 @@ erDiagram
         string email UK
         string nama
         string passwordHash
-        string peran "admin | petugas"
+        string peran "admin"
         boolean isActive
         datetime createdAt
         datetime updatedAt
@@ -41,6 +41,10 @@ erDiagram
         string kode UK "TKT-YYYYMMDD-NNNN"
         string teks
         string moda "opsional"
+        string pelaporNama "wajib untuk tiket WARGA, opsional untuk ADMIN"
+        string pelaporKontak "opsional, hanya terlihat admin"
+        string sumber "WARGA | ADMIN"
+        string trackingToken UK "acak, hanya tiket WARGA"
         string status "BARU | DIPROSES | SELESAI | DITOLAK"
         string kategoriAi
         string prioritasAi
@@ -55,7 +59,7 @@ erDiagram
         datetime startedAt
         datetime resolvedAt
         datetime rejectedAt
-        string createdById FK
+        string createdById FK "null untuk tiket WARGA"
         string updatedById FK
     }
 
@@ -118,7 +122,7 @@ erDiagram
 
 | Tabel | Fungsi | Catatan |
 |---|---|---|
-| `User` | Akun admin/petugas dan aktor audit. | `passwordHash` diisi bcrypt; belum ada UI login pada fase ini. |
+| `User` | Akun admin dan aktor audit. | `passwordHash` diisi bcrypt; hanya peran `admin` yang login. Warga tidak memiliki baris `User`. |
 | `Ticket` | Data utama tiket dan snapshot hasil AI. | `kategoriAi`/`prioritasAi` tidak pernah ditimpa saat koreksi; nilai final terpisah. |
 | `TicketEvent` | Audit log append-only. | Mencatat pembuatan, review, koreksi, dan perubahan status. |
 | `PredictionLog` | Log setiap panggilan prediksi. | Menyimpan input, output lengkap (JSON), probabilitas, latensi, versi model, dan `isMock`. |
@@ -138,7 +142,8 @@ dan tiket masuk antrean klasifikasi manual.
 
 | Tabel | Indeks | Alasan |
 |---|---|---|
-| `Ticket` | `status`, `kategoriFinal`, `prioritasFinal`, `moda`, `createdAt` | Filter daftar tiket dan urutan tanggal. |
+| `Ticket` | `status`, `kategoriFinal`, `prioritasFinal`, `moda`, `sumber`, `createdAt` | Filter daftar tiket, sumber, dan urutan tanggal. |
+| `Ticket` | `(sumber, createdAt)` | Antrean tiket warga terbaru. |
 | `Ticket` | `isReviewed`, `(status, isReviewed)` | Badge "Perlu Review" = `status=BARU AND isReviewed=false`. |
 | `Ticket` | `(kategoriFinal, createdAt)`, `(prioritasFinal, createdAt)` | Agregasi dashboard/laporan per kategori/prioritas dan waktu. |
 | `TicketEvent` | `(ticketId, createdAt)`, `actorId`, `tipe` | Timeline detail tiket dan audit aktor. |
@@ -157,11 +162,11 @@ dan tiket masuk antrean klasifikasi manual.
 - **50 tiket** fiktif berbahasa Indonesia dengan moda `PESAWAT`, `KERETA`, `BUS`, dan `ANGKOT`.
 - Status tersebar: `BARU`, `DIPROSES`, `SELESAI`, dan `DITOLAK`.
 - 3 tiket dengan `PredictionLog` berisi `errorCode=AI_UNAVAILABLE` (simulasi klasifikasi manual).
-- Beberapa koreksi petugas, termasuk pola rawan yang terdokumentasi:
+- Beberapa koreksi admin, termasuk pola rawan yang terdokumentasi:
   "bagasi rusak", "proses boarding lambat", dan "penolakan penumpang".
-- 2 akun demo:
-  - `admin@demo.local` / `Admin#2026`
-  - `petugas@demo.local` / `Petugas#2026`
+- **12 tiket warga fiktif** dengan `sumber=WARGA`, `createdById=null`, nama/kontak fiktif, dan
+  `trackingToken` acak untuk demo cek status.
+- 1 akun demo: `admin@demo.local` / `Admin#2026`.
 - 3 `Setting`: ambang confidence `0.70`, hint pola rawan aktif, dan disclaimer prioritas.
 
 Semua nama, teks, dan identitas pada seed bersifat fiktif. Tanggal dibuat relatif terhadap

@@ -12,12 +12,12 @@ Sumber angka: `docs/evaluation/` (read-only). Rujukan keputusan: `docs/architect
 
 - Manajemen tiket keluhan: buat, cari, filter, lihat detail, ubah status, catatan penanganan.
 - Klasifikasi AI: kategori (6 kelas) dan prioritas (3 kelas) dari teks keluhan.
-- Review dan koreksi hasil AI oleh petugas; penyimpanan nilai AI asli dan nilai final.
+- Review dan koreksi hasil AI oleh admin; penyimpanan nilai AI asli dan nilai final.
 - Dashboard ringkasan dan grafik.
 - Halaman analisis teks mandiri ("Analisis Pesan AI").
 - Laporan periodik, ekspor CSV, cetak/PDF.
 - Panel evaluasi model yang membaca hasil Tahap 4.
-- Autentikasi dan otorisasi dua peran: `admin`, `petugas`.
+- Autentikasi dan otorisasi: hanya peran `admin` yang login; warga memakai portal publik tanpa akun.
 - Audit log, log prediksi, data koreksi untuk pelatihan ulang.
 
 ### Tidak termasuk (fase ini)
@@ -36,8 +36,8 @@ Sumber angka: `docs/evaluation/` (read-only). Rujukan keputusan: `docs/architect
 
 | Aktor | Deskripsi |
 |---|---|
-| **Petugas** | Menerima, mereview, mengoreksi, dan menangani tiket. |
-| **Admin** | Semua hak petugas + pengaturan sistem, ambang confidence, dan manajemen pengguna. |
+| **Admin** | Menerima, mereview, mengoreksi, menangani tiket, serta mengatur sistem. |
+| **Warga** | Tanpa login; mengirim keluhan dan mengecek status tiketnya sendiri lewat portal publik. |
 | **Sistem AI** | Service eksternal (`ml-service`) yang memberi prediksi; dapat tidak tersedia. |
 | **Pengunjung** | Belum login; hanya dapat melihat halaman login. |
 
@@ -52,7 +52,7 @@ Prioritas: **M** = Must (wajib demo), **S** = Should, **C** = Could.
 - Pengguna login dengan email + password.
 - Sesi tersimpan aman (cookie HttpOnly) dan berlaku maksimum 8 jam.
 - Pengguna logout; sesi kedaluwarsa diarahkan ke `/login`.
-- Akun demo tersedia dari seed: `admin@demo.local` dan `petugas@demo.local` (password demo terdokumentasi di README).
+- Akun demo tersedia dari seed: `admin@demo.local` (password demo terdokumentasi di README).
 
 **Kriteria penerimaan**
 
@@ -102,7 +102,7 @@ Prioritas: **M** = Must (wajib demo), **S** = Should, **C** = Could.
 
 **Kriteria penerimaan**
 
-- Nilai AI asli tidak pernah tertimpa saat petugas mengoreksi; tersimpan terpisah.
+- Nilai AI asli tidak pernah tertimpa saat admin mengoreksi; tersimpan terpisah.
 - Setiap koreksi membuat baris `Correction` + `TicketEvent`.
 - Setelah koreksi, `isReviewed=true` dan nilai final diperbarui.
 - Bila AI tidak tersedia, halaman tetap dapat dibuka dan kategori/prioritas final diisi manual.
@@ -138,7 +138,7 @@ Prioritas: **M** = Must (wajib demo), **S** = Should, **C** = Could.
 ### F-07 — Klasifikasi otomatis saat tiket dibuat (M)
 
 - Kategori default = hasil AI; prioritas default = saran AI.
-- Nilai final sementara diisi dari AI saat tiket dibuat; `isReviewed=false` sampai petugas
+- Nilai final sementara diisi dari AI saat tiket dibuat; `isReviewed=false` sampai admin
   menyetujui/mengoreksi.
 - Confidence kategori < ambang (default 0.70) → `isReviewed=false`, badge "Perlu Review".
 - Prioritas tidak pernah dianggap final otomatis.
@@ -152,7 +152,7 @@ Prioritas: **M** = Must (wajib demo), **S** = Should, **C** = Could.
 
 ### F-08 — Review & koreksi (M)
 
-- Petugas dapat mengubah kategori final dan prioritas final.
+- Admin dapat mengubah kategori final dan prioritas final.
 - Sistem menyimpan `kategoriAi`, `prioritasAi`, `confidenceKategori`, `confidencePrioritas`,
   `kategoriFinal`, `prioritasFinal`, `modelVersion`, `isReviewed`.
 - Koreksi dicatat di `Correction` untuk pelatihan ulang (teks, label AI, label final, aktor, waktu).
@@ -192,7 +192,7 @@ Prioritas: **M** = Must (wajib demo), **S** = Should, **C** = Could.
 
 - Filter rentang tanggal; ringkasan volume per kategori, prioritas, moda.
 - Rata-rata dan median waktu penyelesaian.
-- Jumlah koreksi petugas atas prediksi AI + persentase terhadap tiket yang direview
+- Jumlah koreksi admin atas prediksi AI + persentase terhadap tiket yang direview
   (proxy kualitas model di produksi).
 - Cakupan review: jumlah/ persentase tiket yang sudah `isReviewed=true`, agar nilai sementara
   dari AI tidak disalahartikan sebagai keputusan final.
@@ -257,7 +257,7 @@ Prioritas: **M** = Must (wajib demo), **S** = Should, **C** = Could.
 
 ### F-16 — Manajemen pengguna (C)
 
-- Admin dapat menambah/menonaktifkan akun petugas.
+- Admin dapat menambah/menonaktifkan akun admin.
 - Tidak ada registrasi publik.
 
 ---

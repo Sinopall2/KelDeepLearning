@@ -21,7 +21,7 @@ atau build. Pratinjau ini hanya referensi visual, bukan aplikasi.
 
 ## Prinsip yang tidak boleh dilanggar
 
-1. Prioritas AI selalu berlabel **"Saran AI"** sampai petugas menetapkan nilai final.
+1. Prioritas AI selalu berlabel **"Saran AI"** sampai admin menetapkan nilai final.
 2. Badge **"Perlu Review"** muncul untuk confidence < 0,70, AI mati, mock, dan pola rawan.
 3. Status/prioritas tidak dibedakan hanya dengan warna.
 4. Hasil mock selalu menampilkan **MODE DEMO**.

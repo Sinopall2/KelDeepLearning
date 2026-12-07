@@ -180,7 +180,7 @@ interface PriorityBadgeProps {
 
 - `isSaranAi` default `true` bila nilai berasal dari AI dan belum direview.
 - Struktur: `{HIGH} {Saran AI}`; chip "Saran AI" memakai gaya netral (bukan warna prioritas).
-- Tooltip: "Prioritas dari AI hanya saran. Petugas menetapkan nilai final."
+- Tooltip: "Prioritas dari AI hanya saran. Admin menetapkan nilai final."
 - Jangan menyebut "akurat"/"pasti".
 
 ### `StatusBadge`

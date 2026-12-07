@@ -1,6 +1,6 @@
 # Pedoman Responsif & Aksesibilitas
 
-Target: dapat dipakai nyaman di desktop petugas dan ponsel, serta memenuhi **WCAG 2.1 AA**
+Target: dapat dipakai nyaman di desktop admin dan ponsel, serta memenuhi **WCAG 2.1 AA**
 untuk elemen inti. Dokumen ini melengkapi `docs/requirements/kebutuhan_fungsional_nonfungsional.md`
 (NFR-06, NFR-07) dan `docs/design/design_tokens.md`.
 

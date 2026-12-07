@@ -26,7 +26,10 @@ flowchart LR
 - Model dimuat **sekali** saat startup (singleton). Bila model tidak tersedia, layanan
   otomatis memakai mock dengan `is_mock=true` dan UI menampilkan lencana **MODE DEMO**.
 - Alur tiket: `BARU → DIPROSES → SELESAI` atau `DITOLAK`. Prioritas AI selalu berstatus
-  **saran**; petugas menetapkan nilai final dan setiap koreksi dicatat untuk pelatihan ulang.
+  **saran**; admin menetapkan nilai final dan setiap koreksi dicatat untuk pelatihan ulang.
+- **Portal publik**: warga tanpa login dapat mengirim keluhan lewat `/keluhan` dan mengecek status
+  dengan kode + token lewat `/cek-status`. Hanya admin yang dapat melihat daftar tiket, dashboard,
+  laporan, dan hasil AI.
 
 Struktur singkat:
 
@@ -97,8 +100,8 @@ npx prisma migrate dev
 npm run db:seed
 ```
 
-Seed bersifat idempoten dan membuat ±50 tiket fiktif, dua akun demo, koreksi, serta
-pengaturan ambang confidence.
+Seed bersifat idempoten dan membuat ±50 tiket fiktif (termasuk 12 tiket warga), satu akun admin,
+koreksi, serta pengaturan ambang confidence.
 
 ### 5. Jalankan aplikasi
 
@@ -123,8 +126,17 @@ cd web
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Gunakan `localhost`, bukan `127.0.0.1`, agar resource dev
-Next.js tidak diblokir sebagai lintas origin.
+Buka `http://localhost:3000`. Halaman publik yang tersedia:
+
+| Halaman | Alamat | Akses |
+|---|---|---|
+| Beranda publik | `/` | tanpa login |
+| Sampaikan keluhan | `/keluhan` | tanpa login |
+| Cek status tiket | `/cek-status` | tanpa login, butuh kode + token |
+| Login admin | `/login` | akun admin |
+
+Gunakan `localhost`, bukan `127.0.0.1`, agar resource dev Next.js tidak diblokir sebagai
+lintas origin.
 
 > Catatan Next.js 16: hanya satu server `next dev` per folder proyek. Hentikan server lama
 > sebelum menjalankan yang baru.
@@ -189,9 +201,9 @@ Tanpa folder model, layanan tetap berjalan dalam mode mock (`MOCK_MODE=auto`).
 | Peran | Email | Password |
 |---|---|---|
 | Admin | `admin@demo.local` | `Admin#2026` |
-| Petugas | `petugas@demo.local` | `Petugas#2026` |
 
-Tidak ada registrasi publik. Password hanya untuk demo; jangan dipakai di produksi.
+Tidak ada registrasi publik dan tidak ada akun warga. Warga cukup membuka `/keluhan`.
+Password hanya untuk demo; jangan dipakai di produksi.
 
 ---
 
@@ -241,7 +253,7 @@ p95 156,71 ms (`docs/architecture/asumsi.md` §4.6).
 ## Keterbatasan yang diketahui
 
 1. **Prioritas hanya saran AI.** F1-Macro 0,4828 dan kelas LOW/MEDIUM sering tertukar.
-   Nilai final selalu ditetapkan petugas; UI memberi label "Saran AI".
+   Nilai final selalu ditetapkan admin; UI memberi label "Saran AI".
 2. **Skor Skenario A 1,0 berasal dari data sintetis** dan tidak mencerminkan kemampuan
    generalisasi. Klaim akurasi yang berlaku adalah Skenario B kategori (0,7725 / 0,7778).
 3. **Pola kesalahan kategori yang terpola** (Skenario B, 134 dari 589 salah):
@@ -256,6 +268,13 @@ p95 156,71 ms (`docs/architecture/asumsi.md` §4.6).
 6. **Model besar dan CPU-only pada pengujian.** Mesin dengan RAM kecil atau tanpa model asli
    akan memakai mock (MODE DEMO) dan hasil prediksi tidak mewakili model produksi.
 7. **Satu server dev per proyek.** Next.js 16 menolak `next dev` kedua pada folder yang sama.
+8. **Rate limit portal publik disimpan di memori proses.** Batas 5 kiriman/10 menit dan
+   20 cek status/10 menit per IP tidak dibagi antar-instance dan hilang saat server restart.
+   Untuk produksi, gunakan penyimpanan bersama (mis. Redis) dan identifikasi IP dari proxy
+   tepercaya.
+9. **Token status hanya untuk tiket warga.** Tiket yang dibuat admin tidak memiliki
+   `trackingToken`, sehingga tidak dapat dicek lewat portal publik. Token ditampilkan sekali
+   dan tidak dimasukkan ke URL.
 
 ---
 

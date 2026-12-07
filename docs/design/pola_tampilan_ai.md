@@ -2,7 +2,7 @@
 
 Aturan ini wajib dipakai di **semua** tempat hasil AI muncul: halaman Analisis, detail tiket,
 form buat tiket, dashboard, dan laporan. Tujuannya: hasil AI tidak boleh tampak lebih pasti
-daripada kenyataannya, dan petugas selalu punya kendali.
+daripada kenyataannya, dan admin selalu punya kendali.
 
 Rujukan: `docs/architecture/keputusan_teknis.md`, `docs/requirements/status_tiket.md`,
 `docs/evaluation/`.
@@ -11,10 +11,10 @@ Rujukan: `docs/architecture/keputusan_teknis.md`, `docs/requirements/status_tike
 
 ## 1. Prinsip
 
-1. **Kategori = default, bukan keputusan akhir.** Petugas dapat mengoreksi; nilai AI asli
+1. **Kategori = default, bukan keputusan akhir.** Admin dapat mengoreksi; nilai AI asli
    disimpan untuk audit dan pelatihan ulang.
 2. **Prioritas = saran AI.** Tidak pernah otomatis final. Selalu ada label "Saran AI" sampai
-   petugas menetapkan nilai final.
+   admin menetapkan nilai final.
 3. **Confidence bukan kebenaran.** Confidence tinggi tidak menjamin prediksi benar
    (pola kesalahan model terdokumentasi). Jangan memakai kata "akurat" atau "pasti".
 4. **Mode demo terlihat.** Hasil mock wajib ditandai; tidak boleh menyamar sebagai model asli.
@@ -48,7 +48,7 @@ Jangan memakai warna kategori untuk elemen non-kategori (mis. tombol "Hapus").
 
 ```
 [HIGH]  [Saran AI]        ← belum direview
-[MEDIUM]                  ← sudah final oleh petugas
+[MEDIUM]                  ← sudah final oleh admin
 [LOW]  [manual]           ← diisi manual karena AI mati
 ```
 
@@ -56,7 +56,7 @@ Jangan memakai warna kategori untuk elemen non-kategori (mis. tombol "Hapus").
 |---|---|
 | Label "Saran AI" | Chip netral (bukan warna prioritas), ukuran caption |
 | Kapan tampil | `prioritasAi != null && isReviewed == false` |
-| Tooltip | "Prioritas dari AI hanya saran. Petugas menetapkan prioritas final." |
+| Tooltip | "Prioritas dari AI hanya saran. Admin menetapkan prioritas final." |
 | Warna | HIGH/MEDIUM/LOW memakai token prioritas; tidak berkedip/animasi |
 | Null | "Belum ditentukan" |
 | Setelah review | Chip "Saran AI" hilang; tampilkan nilai final |
@@ -106,7 +106,7 @@ Catatan:
 - Badge "Perlu Review" hanya untuk status `BARU`. Setelah masuk `DIPROSES`, status lebih penting.
 - Review **tidak** otomatis berubah menjadi `isReviewed=true` hanya karena waktu berlalu.
 - Persetujuan tanpa koreksi tetap mencatat `TicketEvent` ("menyetujui hasil AI").
-- Ambang aktif ditampilkan di callout agar petugas tahu dasar penandaan.
+- Ambang aktif ditampilkan di callout agar admin tahu dasar penandaan.
 
 Contoh callout:
 
@@ -192,9 +192,9 @@ Di detail tiket, tampilkan berdampingan:
 - Panel AI tidak pernah diedit; hanya dibaca.
 - Form koreksi mengubah nilai final dan `isReviewed`.
 - Saat tiket dibuat, nilai final diisi dari AI sebagai **nilai sementara** dan diberi label
-  "Sementara · Saran AI" sampai petugas menyetujui/mengoreksi. Bila AI gagal, panel final
+  "Sementara · Saran AI" sampai admin menyetujui/mengoreksi. Bila AI gagal, panel final
   menampilkan "Belum ditentukan (manual)".
-- Setelah review, label "Sementara · Saran AI" hilang dan diganti "Sudah direview · <nama petugas>".
+- Setelah review, label "Sementara · Saran AI" hilang dan diganti "Sudah direview · <nama admin>".
 - Semua perubahan masuk `TicketEvent`; kategori/prioritas yang dikoreksi masuk `Correction`.
 
 ---
@@ -232,7 +232,7 @@ Hindari:
 Teks catatan keterbatasan (halaman Analisis):
 
 > Hasil AI adalah saran, bukan keputusan akhir. Prioritas dari model sering tertukar antara
-> LOW dan MEDIUM, sehingga petugas menetapkan prioritas final. Angka evaluasi lengkap tersedia
+> LOW dan MEDIUM, sehingga admin menetapkan prioritas final. Angka evaluasi lengkap tersedia
 > di halaman Laporan → Evaluasi Model; skor 1,0 pada Skenario A berasal dari data sintetis dan
 > bukan ukuran kemampuan pada keluhan nyata.
 

@@ -66,7 +66,7 @@ di bawah sudah dicek ≥ 4,5:1.
 | `LOW` | `#334155` | `#E2E8F0` | 8,40:1 |
 
 Catatan: warna prioritas **tidak** dipakai untuk menakut-nakuti atau menyiratkan kepastian.
-Label prioritas selalu disertai chip kecil "Saran AI" sampai petugas menetapkan nilai final.
+Label prioritas selalu disertai chip kecil "Saran AI" sampai admin menetapkan nilai final.
 
 ### Warna semantik
 
