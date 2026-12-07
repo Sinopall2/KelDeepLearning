@@ -1,7 +1,7 @@
 # Laporan Pengujian — Fase 10
 
-Tanggal pengujian: **6 Desember 2026**
-Lingkup: aplikasi web (`web/`), layanan AI (`ml-service/`), regresi model, dan satu alur
+Tanggal pengujian: **7 Desember 2026** (pembaruan untuk peran admin + portal warga)
+Lingkup: aplikasi web (`web/`), layanan AI (`ml-service/`), regresi model, dan dua alur
 end-to-end. Semua pengujian dijalankan tanpa Docker dan tanpa mengubah isi
 `docs/evaluation/`, `data/splits/`, maupun `ml-service/models/`.
 
@@ -11,17 +11,22 @@ end-to-end. Semua pengujian dijalankan tanpa Docker dan tanpa mengubah isi
 
 | Area | Perintah | Hasil | Status |
 |---|---|---|---|
-| Unit & route handler web | `cd web && npm test` (Vitest 5.1.2) | **39 passed** (6 berkas, 1,26 dtk) | ✅ |
+| Unit & route handler web | `cd web && npm test` (Vitest 5.1.2) | **55 passed** (8 berkas, 1,35 dtk) | ✅ |
 | Layanan AI | `cd ml-service && .venv\Scripts\python.exe -m pytest -q` | **23 passed** (11,28 dtk) | ✅ |
 | Regresi model | `python scripts/regression_check.py` (ml-service asli aktif) | **40/40 konsisten** | ✅ |
-| End-to-end | `cd web && npm run test:e2e` (Playwright 1.65.2 + Chrome) | **1 passed** (12,8 dtk) | ✅ |
+| End-to-end | `cd web && npm run test:e2e` (Playwright 1.65.2 + Chrome) | **2 passed** (23,6 dtk) | ✅ |
 | Type check | `cd web && npx tsc --noEmit` | Lulus tanpa error | ✅ |
-| Build produksi | `cd web && npm run build` | Lulus (diverifikasi pada Fase 9) | ✅ |
+| Build produksi | `cd web && npm run build` | Lulus (7 Desember 2026) | ✅ |
 
-Tidak ada kasus uji yang gagal. Kegagalan awal Playwright (tombol **Masuk** tetap disabled)
+Tidak ada kasus uji yang gagal. Kegagalan awal Playwright lama (tombol **Masuk** tetap disabled)
 disebabkan pengujian membuka `http://127.0.0.1:3000` sementara server dev Next.js berjalan
 sebagai origin `http://localhost:3000`; Next.js memblokir resource dev lintas origin sehingga
 hidrasi React tidak berjalan. Konfigurasi E2E diubah memakai `localhost` dan alur lulus.
+
+Pada pembaruan 7 Desember 2026, `ticket-flow.spec.ts` sempat gagal karena halaman detail
+merender **dua** elemen `role="status"` (banner review dan banner MODE DEMO). Asersi diubah
+menjadi mencari teks "Nilai final disimpan" secara langsung; alur admin dan alur warga
+kemudian lulus bersama.
 
 ---
 
@@ -43,11 +48,14 @@ jumlah data awal, asersi laporan memakai selisih relatif (`total + 1`, `koreksiK
 
 ---
 
-## 3. Kasus uji web — Vitest (39 kasus)
+## 3. Kasus uji web — Vitest (55 kasus)
 
 Berkas: `web/tests/rules.test.ts`, `ticket-filters.test.ts`, `api-analyze-route.test.ts`,
-`api-tickets-route.test.ts`, `api-correction-route.test.ts`, `mlClient.test.ts`.
-Route handler diuji dengan Prisma palsu in-memory dan `@/lib/mlClient` di-mock.
+`api-tickets-route.test.ts`, `api-correction-route.test.ts`, `api-public-keluhan-route.test.ts`,
+`api-public-status-route.test.ts`, `mlClient.test.ts`.
+Route handler diuji dengan Prisma palsu in-memory dan `@/lib/mlClient` di-mock. Prisma palsu
+kini mendukung operator `not` dan relasi `Ticket.events` (filter `tipe`, `orderBy`, `take`,
+`select`) agar endpoint cek status dapat diuji.
 
 | ID | Skenario | Langkah | Hasil diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|
@@ -64,7 +72,7 @@ Route handler diuji dengan Prisma palsu in-memory dan `@/lib/mlClient` di-mock.
 | U-11 | Filter tidak valid | Enum, tanggal, dan pagination salah | Nilai tidak valid diabaikan, kembali ke default | Sesuai | ✅ |
 | U-12 | Parameter array | `status=["BARU","SELESAI"]` | Dipilih nilai pertama (`BARU`) | Sesuai | ✅ |
 | U-13 | Tanpa filter | `buildTicketWhere(parseTicketFilters({}))` | Objek `{}` | `{}` | ✅ |
-| U-14 | Gabungan filter | q, status, kategori, prioritas, moda | `AND` berisi lima klausa yang benar | Sesuai | ✅ |
+| U-14 | Gabungan filter | q, status, kategori, prioritas, moda, sumber | `AND` berisi enam klausa yang benar | Sesuai | ✅ |
 | U-15 | Batas hari WIB | Filter `dari=2026-12-01`, `sampai=2026-12-06` | `gte` 2026-11-30T17:00Z, `lte` 2026-12-06T16:59:59.999Z | Sesuai | ✅ |
 | U-16 | Antrean review | `review=needed` | `status=BARU AND isReviewed=false` | Sesuai | ✅ |
 | U-17 | Ambang dari `Setting` | Setting `confidenceThreshold=0.90`, confidence 0,85 | 200, `threshold=0.9`, `needsReview=true` | Sesuai | ✅ |
@@ -90,6 +98,21 @@ Route handler diuji dengan Prisma palsu in-memory dan `@/lib/mlClient` di-mock.
 | U-37 | Respons melanggar kontrak | JSON tanpa field wajib | Ditolak tanpa retry | Sesuai | ✅ |
 | U-38 | Gangguan jaringan | Fetch melempar error jaringan | `unavailable` setelah retry | Sesuai | ✅ |
 | U-39 | Timeout | Fetch melebihi batas waktu | `timeout` setelah retry | Sesuai | ✅ |
+| U-40 | Keluhan warga tanpa sesi | `POST /api/public/keluhan` dengan nama, kontak, moda, teks | 201; respons hanya `kode`, `token`, `message`; tiket `sumber=WARGA`, `status=BARU`, `createdById=null`, token acak; hasil AI tersimpan tetapi tidak dikembalikan | Sesuai | ✅ |
+| U-41 | AI gagal saat keluhan warga | `predictComplaint` melempar `unavailable` | 201; tiket tetap tersimpan, `kategoriAi=null`, `PredictionLog` gagal; warga tidak melihat detail error | Sesuai | ✅ |
+| U-42 | Sanitasi input publik | Nama `"  <Budi>   Fiktif  "`, kontak dan teks mengandung zero-width | Nama menjadi `"Budi Fiktif"`, kontak/teks dibersihkan sebelum disimpan | Sesuai | ✅ |
+| U-43 | Honeypot terisi | Field `website` diisi | 400 generik `INVALID_BODY`, tidak ada tiket, predictor tidak dipanggil | Sesuai | ✅ |
+| U-44 | Validasi keluhan publik | Nama 1 karakter dan teks terlalu pendek | 400 `VALIDATION_ERROR`; field `nama` dan `teks` dilaporkan | Sesuai | ✅ |
+| U-45 | Rate limit kiriman | Enam kiriman dari IP yang sama dalam 10 menit | Lima pertama 201; keenam 429 `RATE_LIMITED` + `Retry-After`; IP lain tetap 201 | Sesuai | ✅ |
+| U-46 | Cek status benar | Kode + token tiket warga dengan dua event `STATUS` | 200; status, label, dan **catatan STATUS terakhir** dikembalikan | Sesuai | ✅ |
+| U-47 | Catatan publik default | Tiket `BARU` tanpa event `STATUS` | 200; catatan umum "sudah diterima" | Sesuai | ✅ |
+| U-48 | Catatan internal tidak bocor | Event `CATATAN` internal lebih baru dari event `STATUS` | Catatan internal tidak dikembalikan | Sesuai | ✅ |
+| U-49 | Token salah | Kode benar, token panjang tetapi tidak cocok | 404 generik; respons tidak memuat nama, teks, atau hasil AI | Sesuai | ✅ |
+| U-50 | Tiket admin tanpa token | Kode tiket `sumber=ADMIN`, `trackingToken=null` | 404 generik | Sesuai | ✅ |
+| U-51 | Format cek status tidak valid | Kode `BUKAN-KODE`, token terlalu pendek | 400 `VALIDATION_ERROR` | Sesuai | ✅ |
+| U-52 | Rate limit cek status | Dua puluh satu percobaan dari IP yang sama dalam 10 menit | Dua puluh pertama 200; berikutnya 429 + `Retry-After` | Sesuai | ✅ |
+| U-53 | `GET /api/tickets` tanpa sesi | `getSessionUser()` → `null` | 401 `UNAUTHENTICATED` | Sesuai | ✅ |
+| U-54 | `POST /api/ai/analyze` tanpa sesi | `getSessionUser()` → `null` | 401 `UNAUTHENTICATED`; predictor tidak dipanggil | Sesuai | ✅ |
 
 ---
 
@@ -144,17 +167,20 @@ Tahap 4." Service melaporkan `status=ok`, `is_mock=false`, device `cpu`, versi
 
 ---
 
-## 6. Kasus uji end-to-end — Playwright (1 alur)
+## 6. Kasus uji end-to-end — Playwright (2 alur)
 
-Berkas: `web/e2e/ticket-flow.spec.ts`. Satu alur mencakup login → analisis → buat tiket →
-koreksi → dashboard → laporan. Server dev dan ml-service yang sudah berjalan dipakai ulang
-(`reuseExistingServer`); bila harus dimulai sendiri, ml-service memakai `MOCK_MODE=always`.
+Berkas: `web/e2e/ticket-flow.spec.ts` dan `web/e2e/warga-flow.spec.ts`. Alur admin mencakup
+login → analisis → buat tiket → koreksi → dashboard → laporan. Alur warga mencakup kirim
+keluhan tanpa login → cek status → login admin → temukan tiket di daftar dan detail. Server
+dev dan ml-service yang sudah berjalan dipakai ulang (`reuseExistingServer`); bila harus
+dimulai sendiri, ml-service memakai `MOCK_MODE=always`.
 
 | ID | Skenario | Langkah | Hasil diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|
-| E-01 | Alur petugas lengkap | 1) Login `admin@demo.local`; 2) buka `/analisis`, isi teks bus terlambat + moda BUS, klik **Analisis**; 3) klik **Buat tiket dari analisis ini**, isi nama pelapor, simpan; 4) koreksi kategori ke **Keamanan**, prioritas **High**, isi alasan, simpan; 5) buka `/dashboard`; 6) buka `/laporan` | 1) Masuk ke `/tickets`; 2) panel **Hasil AI** dan disclaimer prioritas tampil; 3) halaman detail tiket dengan kode `TKT-…`; 4) status "Nilai final disimpan" dan "Sudah direview"; 5) kode tiket muncul di daftar HIGH terbaru; 6) total tiket +1 dan koreksi kategori +1 | Semua asersi lulus (11,7 dtk) | ✅ |
+| E-01 | Alur admin lengkap | 1) Login `admin@demo.local`; 2) buka `/analisis`, isi teks bus terlambat + moda BUS, klik **Analisis**; 3) klik **Buat tiket dari analisis ini**, isi nama pelapor, simpan; 4) koreksi kategori ke **Keamanan**, prioritas **High**, isi alasan, simpan; 5) buka `/dashboard`; 6) buka `/laporan` | 1) Masuk ke `/tickets`; 2) panel **Hasil AI** dan disclaimer prioritas tampil; 3) halaman detail tiket dengan kode `TKT-…`; 4) status "Nilai final disimpan" dan "Sudah direview"; 5) kode tiket muncul di daftar HIGH terbaru; 6) total tiket +1 dan koreksi kategori +1 | Semua asersi lulus (11,8 dtk) | ✅ |
+| E-02 | Alur warga lengkap | 1) Buka `/` tanpa sesi; 2) isi `/keluhan` (nama, kontak, moda BUS, teks); 3) ambil kode + token dari panel sukses; 4) klik **Cek status tiket**, isi token, cek status; 5) login admin, buka `/tickets?q=<kode>`; 6) buka detail tiket | 1) Beranda publik tampil; 2) panel "Keluhan berhasil dikirim"; 3) kode `TKT-…`, token ≥ 20 karakter, tautan cek status hanya membawa kode; 4) status **Baru** + catatan "sudah diterima", nama/kontak tidak tampil; 5) baris tiket menampilkan badge **Warga** dan nama pelapor; 6) detail menampilkan "Warga (tanpa akun)", nama, dan kontak | Semua asersi lulus (3,2 dtk) | ✅ |
 
-Catatan: pengujian sempat gagal karena origin `127.0.0.1` berbeda dari origin server dev
+Catatan: pengujian lama sempat gagal karena origin `127.0.0.1` berbeda dari origin server dev
 `localhost`, sehingga Next.js memblokir resource dev dan React tidak terhidrasi. Perbaikan:
 `baseURL` dan URL `webServer` memakai `localhost`.
 
@@ -193,7 +219,7 @@ Perbedaan ini wajar karena beban mesin saat pengujian; **angka resmi tetap §4.6
 ## 9. Keterbatasan yang diketahui
 
 1. **Prioritas hanya saran AI.** F1-Macro prioritas IndoBERT 0,4828 (Accuracy 0,4673);
-   kelas LOW dan MEDIUM sering tertukar. Nilai final selalu ditetapkan petugas.
+   kelas LOW dan MEDIUM sering tertukar. Nilai final selalu ditetapkan admin.
 2. **Skor Skenario A 1,0 berasal dari data sintetis** dan tidak boleh dipakai sebagai klaim
    akurasi dunia nyata. Angka yang berlaku adalah Skenario B kategori: Accuracy 0,7725,
    F1-Macro 0,7778 (IndoBERT).
@@ -211,12 +237,20 @@ Perbedaan ini wajar karena beban mesin saat pengujian; **angka resmi tetap §4.6
    Model ±950 MB membutuhkan RAM minimal sekitar 4 GB.
 7. **Uji model asli bergantung pada ketersediaan folder model.** Bila folder model tidak ada,
    `test_real_models.py` di-skip dan layanan memakai mock (`is_mock=true`, lencana MODE DEMO).
+8. **Rate limit portal publik disimpan di memori proses.** Batas 5 kiriman/10 menit dan
+   20 cek status/10 menit per IP tidak dibagi antar-instance dan hilang saat server restart.
+   Pengujian hanya membuktikan perilaku pada satu instance; produksi memerlukan penyimpanan
+   bersama dan identifikasi IP dari proxy tepercaya.
+9. **Token status tidak dapat dipulihkan.** Token hanya ditampilkan sekali saat keluhan
+   dikirim; bila warga kehilangan token, status tidak dapat dibuka lewat portal publik.
+   Ini disengaja untuk mencegah enumerasi, tetapi menjadi keterbatasan demo.
 
 ---
 
 ## 10. Kesimpulan
 
-Seluruh pengujian Fase 10 lulus: 39 kasus Vitest, 23 kasus pytest, 40/40 regresi model, dan
-1 alur E2E. Pipeline AI konsisten dengan hasil Tahap 4, aturan bisnis (ambang confidence,
-fallback, koreksi) berjalan sesuai rancangan, dan alur petugas dari analisis sampai laporan
-terbukti bekerja pada aplikasi nyata.
+Seluruh pengujian lulus: 55 kasus Vitest, 23 kasus pytest, 40/40 regresi model, dan 2 alur
+E2E (admin dan warga). Pipeline AI konsisten dengan hasil Tahap 4, aturan bisnis (ambang
+confidence, fallback, koreksi) berjalan sesuai rancangan, alur admin dari analisis sampai
+laporan terbukti bekerja, dan portal publik membuktikan warga dapat mengirim keluhan serta
+mengecek status tanpa akun tanpa membocorkan data pribadi atau hasil AI.

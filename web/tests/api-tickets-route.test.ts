@@ -192,4 +192,14 @@ describe("GET /api/tickets", () => {
     expect(body.items).toHaveLength(1);
     expect(body.items[0].kode).toBe("TKT-20261206-0001");
   });
+
+  it("menolak permintaan tanpa sesi", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue(null);
+
+    const response = await GET(new Request("http://localhost/api/tickets"));
+    const body = await response.json();
+
+    expect(response.status).toBe(401);
+    expect(body.error.code).toBe("UNAUTHENTICATED");
+  });
 });

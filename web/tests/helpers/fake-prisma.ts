@@ -62,6 +62,9 @@ function matchesValue(actual: unknown, expected: unknown): boolean {
     return actual === expected;
   }
 
+  if ("not" in expected) {
+    return !matchesValue(actual, expected.not);
+  }
   if (typeof expected.startsWith === "string") {
     return typeof actual === "string" && actual.startsWith(expected.startsWith);
   }
@@ -130,15 +133,41 @@ function sortRows(rows: Row[], orderBy: unknown): Row[] {
   });
 }
 
+function resolveRelation(row: Row, key: string, args: unknown): unknown {
+  // Relasi yang dipakai pengujian: Ticket.events. Relasi lain diambil apa adanya
+  // dari baris (mis. field yang sudah didenormalisasi).
+  if (key === "events") {
+    let events = fakePrismaState.ticketEvents.filter((event) => event.ticketId === row.id);
+    if (isPlainObject(args)) {
+      const where = args.where;
+      if (isPlainObject(where)) {
+        events = events.filter((event) => matchesWhere(event, where));
+      }
+      if (args.orderBy) {
+        events = sortRows(events, args.orderBy);
+      }
+      if (typeof args.take === "number") {
+        events = events.slice(0, args.take);
+      }
+    }
+    const nestedSelect = isPlainObject(args) ? args.select : undefined;
+    return events.map((event) => selectFields(event, nestedSelect));
+  }
+  return row[key];
+}
+
 function selectFields(row: Row, select: unknown): Row {
   if (!isPlainObject(select)) {
     return row;
   }
   const selected: Row = {};
   for (const [key, include] of Object.entries(select)) {
-    if (include) {
-      selected[key] = row[key];
+    if (!include) {
+      continue;
     }
+    selected[key] = isPlainObject(include)
+      ? resolveRelation(row, key, include)
+      : resolveRelation(row, key, undefined);
   }
   return selected;
 }

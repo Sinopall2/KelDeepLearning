@@ -128,4 +128,15 @@ describe("POST /api/ai/analyze", () => {
     expect(response.status).toBe(400);
     expect(body.error.code).toBe("INVALID_JSON");
   });
+
+  it("menolak permintaan tanpa sesi admin", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue(null);
+
+    const response = await POST(request({ text: "Bagasi saya rusak setelah tiba." }));
+    const body = await response.json();
+
+    expect(response.status).toBe(401);
+    expect(body.error.code).toBe("UNAUTHENTICATED");
+    expect(predictComplaint).not.toHaveBeenCalled();
+  });
 });

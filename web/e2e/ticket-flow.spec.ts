@@ -64,7 +64,7 @@ test("login, analisis pesan, buat tiket, koreksi, lalu lihat perubahan di dashbo
     "Uji E2E: koreksi kategori dan prioritas.",
   );
   await page.getByRole("button", { name: "Simpan koreksi" }).click();
-  await expect(page.getByRole("status")).toContainText("Nilai final disimpan");
+  await expect(page.getByText("Nilai final disimpan")).toBeVisible();
   await expect(page.getByText("Sudah direview").first()).toBeVisible();
 
   // 4. Perubahan terlihat di dashboard: tiket HIGH terbaru memuat kode tiket.
