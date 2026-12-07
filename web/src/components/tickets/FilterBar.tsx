@@ -14,6 +14,8 @@ import {
   SORT_LABELS,
   STATUS_LABELS,
   STATUS_TAMPILAN,
+  SUMBER_LABELS,
+  SUMBER_TAMPILAN,
   type TicketListFilters,
 } from "@/types/ticket";
 
@@ -73,6 +75,7 @@ export function FilterBar({ filters, total }: { filters: TicketListFilters; tota
     if (filters.kategori) chips.push({ key: "kategori", label: `Kategori: ${KATEGORI_TAMPILAN[filters.kategori as keyof typeof KATEGORI_TAMPILAN]}` });
     if (filters.prioritas) chips.push({ key: "prioritas", label: `Prioritas: ${PRIORITAS_TAMPILAN[filters.prioritas as keyof typeof PRIORITAS_TAMPILAN]}` });
     if (filters.moda) chips.push({ key: "moda", label: `Moda: ${MODA_TAMPILAN[filters.moda as keyof typeof MODA_TAMPILAN]}` });
+    if (filters.sumber) chips.push({ key: "sumber", label: `Sumber: ${SUMBER_TAMPILAN[filters.sumber as keyof typeof SUMBER_TAMPILAN]}` });
     if (filters.dari || filters.sampai) {
       chips.push({
         key: "dari",
@@ -178,7 +181,7 @@ export function FilterBar({ filters, total }: { filters: TicketListFilters; tota
 
       <div
         id="ticket-filter-panel"
-        className={`${showFilters ? "grid" : "hidden"} mt-4 grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid lg:grid-cols-6`}
+        className={`${showFilters ? "grid" : "hidden"} mt-4 grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid lg:grid-cols-4 xl:grid-cols-7`}
       >
         <div>
           <label htmlFor="filter-status" className={labelClass}>
@@ -248,6 +251,24 @@ export function FilterBar({ filters, total }: { filters: TicketListFilters; tota
             {MODA_LABELS.map((moda) => (
               <option key={moda} value={moda}>
                 {MODA_TAMPILAN[moda]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filter-sumber" className={labelClass}>
+            Sumber
+          </label>
+          <select
+            id="filter-sumber"
+            value={filters.sumber}
+            onChange={(event) => replaceParam("sumber", event.target.value)}
+            className={selectClass}
+          >
+            <option value="">Semua sumber</option>
+            {SUMBER_LABELS.map((sumber) => (
+              <option key={sumber} value={sumber}>
+                {SUMBER_TAMPILAN[sumber]}
               </option>
             ))}
           </select>

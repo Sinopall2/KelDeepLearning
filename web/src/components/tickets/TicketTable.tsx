@@ -3,7 +3,15 @@ import Link from "next/link";
 import { CategoryBadge } from "@/components/ai/CategoryBadge";
 import { PriorityBadge } from "@/components/ai/PriorityBadge";
 import { ReviewBadge, StatusBadge } from "@/components/tickets/StatusBadge";
-import { detectRiskPattern, formatDateTimeShortWib, MODA_TAMPILAN, type Moda, type TicketListItem } from "@/types/ticket";
+import { badgeClass } from "@/lib/ui";
+import {
+  detectRiskPattern,
+  formatDateTimeShortWib,
+  MODA_TAMPILAN,
+  SUMBER_TAMPILAN,
+  type Moda,
+  type TicketListItem,
+} from "@/types/ticket";
 
 function needsReview(item: TicketListItem, threshold: number): { needed: boolean; reason: string | null } {
   if (item.status !== "BARU" || item.isReviewed) {
@@ -40,6 +48,20 @@ function displayPrioritas(item: TicketListItem): string | null {
   return item.prioritasFinal ?? item.prioritasAi;
 }
 
+function SumberBadge({ sumber }: { sumber: string }) {
+  const isWarga = sumber === "WARGA";
+  const label = (SUMBER_TAMPILAN as Record<string, string>)[sumber] ?? sumber;
+  return (
+    <span
+      className={`${badgeClass} ${
+        isWarga ? "bg-brand-100 text-brand-800" : "bg-surface-muted text-ink-muted"
+      }`}
+    >
+      {label}
+    </span>
+  );
+}
+
 function ReviewMarker({ item, threshold }: { item: TicketListItem; threshold: number }) {
   const review = needsReview(item, threshold);
   if (!review.needed) {
@@ -68,6 +90,7 @@ export function TicketTable({
             <thead className="bg-surface-muted text-caption uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">Kode</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Sumber</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Keluhan</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Moda</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Kategori final</th>
@@ -89,6 +112,14 @@ export function TicketTable({
                     >
                       {item.kode}
                     </Link>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <SumberBadge sumber={item.sumber} />
+                    {item.pelaporNama ? (
+                      <span className="mt-1 block text-caption text-ink-muted">
+                        {item.pelaporNama}
+                      </span>
+                    ) : null}
                   </td>
                   <td className="max-w-md px-4 py-3">
                     <Link
@@ -149,6 +180,13 @@ export function TicketTable({
               </Link>
               <ReviewMarker item={item} threshold={threshold} />
               <dl className="mt-3 grid grid-cols-2 gap-2 text-caption">
+                <div className="col-span-2">
+                  <dt className="text-ink-subtle">Sumber</dt>
+                  <dd className="mt-1 flex flex-wrap items-center gap-2 text-ink">
+                    <SumberBadge sumber={item.sumber} />
+                    {item.pelaporNama ? <span>{item.pelaporNama}</span> : null}
+                  </dd>
+                </div>
                 <div>
                   <dt className="text-ink-subtle">Kategori</dt>
                   <dd className="mt-1">

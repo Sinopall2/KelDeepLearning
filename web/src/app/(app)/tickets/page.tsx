@@ -27,6 +27,7 @@ function buildQuery(filters: ReturnType<typeof parseTicketFilters>): string {
   if (filters.kategori) params.set("kategori", filters.kategori);
   if (filters.prioritas) params.set("prioritas", filters.prioritas);
   if (filters.moda) params.set("moda", filters.moda);
+  if (filters.sumber) params.set("sumber", filters.sumber);
   if (filters.dari) params.set("dari", filters.dari);
   if (filters.sampai) params.set("sampai", filters.sampai);
   if (filters.review) params.set("review", filters.review);
@@ -47,6 +48,7 @@ export default async function TicketsPage({ searchParams }: TicketsPageProps) {
       filters.kategori ||
       filters.prioritas ||
       filters.moda ||
+      filters.sumber ||
       filters.dari ||
       filters.sampai ||
       filters.review,

@@ -21,6 +21,7 @@ import {
   detectRiskPattern,
   formatDateTimeWib as formatDateTime,
   MODA_TAMPILAN as MODA_TAMPIL,
+  SUMBER_TAMPILAN,
 } from "@/types/ticket";
 
 export const metadata: Metadata = {
@@ -93,6 +94,8 @@ export default async function TicketDetailPage({ params }: TicketDetailPageProps
   const canReanalyze =
     !ticket.isReviewed && ticket.status !== "SELESAI" && ticket.status !== "DITOLAK";
   const moda = ticket.moda ? MODA_TAMPIL[String(ticket.moda) as keyof typeof MODA_TAMPIL] ?? ticket.moda : "—";
+  const sumberLabel =
+    (SUMBER_TAMPILAN as Record<string, string>)[ticket.sumber] ?? ticket.sumber;
 
   return (
     <div>
@@ -108,7 +111,7 @@ export default async function TicketDetailPage({ params }: TicketDetailPageProps
         }
         description={
           <span>
-            Dibuat {formatDateTime(ticket.createdAt)} · {moda}
+            Dibuat {formatDateTime(ticket.createdAt)} · {moda} · Sumber: {sumberLabel}
             {ticket.pelaporNama ? ` · Pelapor: ${ticket.pelaporNama}` : ""}
           </span>
         }
@@ -130,7 +133,10 @@ export default async function TicketDetailPage({ params }: TicketDetailPageProps
               </div>
               <div>
                 <dt className="text-ink-subtle">Dibuat oleh</dt>
-                <dd className="mt-0.5 text-ink">{ticket.createdBy?.nama ?? "Sistem"}</dd>
+                <dd className="mt-0.5 text-ink">
+                  {ticket.createdBy?.nama ??
+                    (ticket.sumber === "WARGA" ? "Warga (tanpa akun)" : "Sistem")}
+                </dd>
               </div>
               <div>
                 <dt className="text-ink-subtle">Terakhir diperbarui</dt>
@@ -260,9 +266,21 @@ export default async function TicketDetailPage({ params }: TicketDetailPageProps
                 <dd className="font-mono text-ink">{ticket.kode}</dd>
               </div>
               <div className="flex items-start justify-between gap-3">
+                <dt className="text-ink-muted">Sumber</dt>
+                <dd className="text-right text-ink">{sumberLabel}</dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
                 <dt className="text-ink-muted">Pelapor</dt>
                 <dd className="text-right text-ink">{ticket.pelaporNama ?? "—"}</dd>
               </div>
+              {ticket.sumber === "WARGA" ? (
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-ink-muted">Kontak</dt>
+                  <dd className="max-w-[60%] break-words text-right text-ink">
+                    {ticket.pelaporKontak ?? "—"}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex items-start justify-between gap-3">
                 <dt className="text-ink-muted">Dibuat</dt>
                 <dd className="text-right text-ink">
