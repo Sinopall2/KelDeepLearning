@@ -1,4 +1,8 @@
-export const PERAN_LABELS = ["admin", "petugas"] as const;
+/**
+ * Hanya admin yang memiliki akun/login. Warga memakai portal publik tanpa sesi,
+ * sehingga bukan nilai `peran` pada tabel User.
+ */
+export const PERAN_LABELS = ["admin"] as const;
 
 export type Role = (typeof PERAN_LABELS)[number];
 
@@ -11,7 +15,6 @@ export interface SessionUser {
 
 export const PERAN_NAMA: Record<Role, string> = {
   admin: "Admin",
-  petugas: "Petugas",
 };
 
 export function isRole(value: string): value is Role {

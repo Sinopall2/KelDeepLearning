@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { PrismaClient } from "@prisma/client";
 import { hash } from "bcryptjs";
 
@@ -15,6 +17,20 @@ const prisma = new PrismaClient();
 
 const MODEL_VERSION = "indobert_B_kategori+indobert_A_prioritas";
 const DAY_MS = 24 * 60 * 60 * 1000;
+const WARGA_DEMO = [
+  { nama: "Sari Wulandari", kontak: "0812-0000-0001" },
+  { nama: "Budi Santoso", kontak: "0812-0000-0002" },
+  { nama: "Nadia Putri", kontak: "0812-0000-0003" },
+  { nama: "Rizky Pratama", kontak: "0812-0000-0004" },
+  { nama: "Dewi Lestari", kontak: "0812-0000-0005" },
+  { nama: "Agus Setiawan", kontak: "0812-0000-0006" },
+  { nama: "Maya Anggraini", kontak: "" },
+  { nama: "Fajar Nugroho", kontak: "0812-0000-0008" },
+  { nama: "Intan Permata", kontak: "0812-0000-0009" },
+  { nama: "Hendra Wijaya", kontak: "" },
+  { nama: "Lina Marlina", kontak: "0812-0000-0011" },
+  { nama: "Yusuf Ramadhan", kontak: "0812-0000-0012" },
+] as const;
 const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 
@@ -704,15 +720,6 @@ async function main(): Promise<void> {
     },
   });
 
-  const petugas = await prisma.user.create({
-    data: {
-      email: "petugas@demo.local",
-      nama: "Petugas Demo",
-      passwordHash: await hash("Petugas#2026", 10),
-      peran: "petugas",
-    },
-  });
-
   let eventCount = 0;
   let predictionCount = 0;
   let correctionCount = 0;
@@ -722,8 +729,13 @@ async function main(): Promise<void> {
       now.getTime() - ticketSeed.daysAgo * DAY_MS - ((index % 8) + 1) * HOUR_MS,
     );
     const kode = `TKT-${formatTanggalWib(createdAt)}-${String(index + 1).padStart(4, "0")}`;
-    const createdById = index % 4 === 0 ? admin.id : petugas.id;
-    const reviewerId = index % 5 === 0 ? admin.id : petugas.id;
+    const warga = index < WARGA_DEMO.length ? WARGA_DEMO[index] : null;
+    const isWarga = warga !== null;
+    const createdById = isWarga ? null : admin.id;
+    const reviewerId = admin.id;
+    const trackingToken = isWarga ? randomBytes(24).toString("base64url") : null;
+    const pelaporNama = warga?.nama ?? null;
+    const pelaporKontak = warga?.kontak ? warga.kontak : null;
 
     const startedAt =
       ticketSeed.status === "DIPROSES" || ticketSeed.status === "SELESAI"
@@ -776,7 +788,7 @@ async function main(): Promise<void> {
 
     const events: Array<{
       tipe: string;
-      actorId: string;
+      actorId: string | null;
       nilaiLama?: string | null;
       nilaiBaru?: string | null;
       catatan?: string;
@@ -786,8 +798,13 @@ async function main(): Promise<void> {
       {
         tipe: "DIBUAT",
         actorId: createdById,
-        catatan: "Tiket demo dibuat melalui seed.",
-        metadata: JSON.stringify({ sumber: "seed", urutan: index + 1 }),
+        catatan: isWarga
+          ? "Tiket dibuat oleh warga melalui halaman publik."
+          : "Tiket demo dibuat melalui seed.",
+        metadata: JSON.stringify({
+          sumber: isWarga ? "warga" : "admin",
+          urutan: index + 1,
+        }),
         createdAt,
       },
     ];
@@ -798,8 +815,8 @@ async function main(): Promise<void> {
         actorId: reviewerId,
         catatan:
           corrections.length > 0
-            ? "Petugas mengoreksi hasil AI."
-            : "Petugas menyetujui hasil AI.",
+            ? "Admin mengoreksi hasil AI."
+            : "Admin menyetujui hasil AI.",
         createdAt: addMinutes(createdAt, 30 + (index % 20)),
       });
     }
@@ -877,6 +894,10 @@ async function main(): Promise<void> {
         kode,
         teks: ticketSeed.teks,
         moda: ticketSeed.moda,
+        pelaporNama,
+        pelaporKontak,
+        sumber: isWarga ? "WARGA" : "ADMIN",
+        trackingToken,
         status: ticketSeed.status,
         kategoriAi: ticketSeed.kategoriAi,
         prioritasAi: ticketSeed.prioritasAi,
@@ -929,7 +950,7 @@ async function main(): Promise<void> {
       },
       {
         key: "priorityDisclaimer",
-        value: "Prioritas AI hanya saran; petugas menetapkan nilai final.",
+        value: "Prioritas AI hanya saran; admin menetapkan nilai final.",
         deskripsi: "Teks disclaimer prioritas di UI.",
         updatedById: admin.id,
       },
@@ -941,7 +962,8 @@ async function main(): Promise<void> {
   console.log(`- ${eventCount} TicketEvent`);
   console.log(`- ${predictionCount} PredictionLog`);
   console.log(`- ${correctionCount} Correction`);
-  console.log("- 2 user demo, 3 Setting");
+  console.log(`- ${WARGA_DEMO.length} tiket warga dengan token status`);
+  console.log("- 1 user demo (admin), 3 Setting");
 }
 
 main()

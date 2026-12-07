@@ -16,7 +16,7 @@ model User {
   email        String   @unique
   nama         String
   passwordHash String
-  peran        String   @default("petugas") // "admin" | "petugas"
+  peran        String   @default("admin") // hanya "admin"; WARGA bukan akun login
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -36,7 +36,10 @@ model Ticket {
   kode                String    @unique // TKT-YYYYMMDD-NNNN
   teks                String
   moda                String? // PESAWAT, KERETA, BUS, ANGKOT, KAPAL, ...
-  pelaporNama         String? // nama pelapor fiktif (opsional)
+  pelaporNama         String? // wajib untuk tiket WARGA; opsional untuk tiket ADMIN
+  pelaporKontak       String? // opsional, hanya terlihat admin
+  sumber              String    @default("ADMIN") // WARGA | ADMIN
+  trackingToken       String?   @unique // token acak untuk cek status publik (hanya WARGA)
   status              String    @default("BARU") // BARU | DIPROSES | SELESAI | DITOLAK
   kategoriAi          String?
   prioritasAi         String?
@@ -61,6 +64,8 @@ model Ticket {
   corrections    Correction[]
 
   @@index([status])
+  @@index([sumber])
+  @@index([sumber, createdAt])
   @@index([kategoriFinal])
   @@index([prioritasFinal])
   @@index([moda])

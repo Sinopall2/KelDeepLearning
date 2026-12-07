@@ -14,8 +14,8 @@ export default function AksesDitolakPage() {
       <PageHeader title="Akses ditolak" description="Halaman ini hanya dapat diakses admin." />
       <div className="rounded-lg border border-line bg-surface p-6 shadow-xs">
         <p className="text-body-sm text-ink-muted">
-          Akun Anda memiliki peran petugas. Perubahan pengaturan dan manajemen pengguna hanya dapat
-          dilakukan admin. Bila Anda memerlukan akses ini, hubungi koordinator layanan.
+          Hanya akun admin yang dapat membuka halaman ini. Bila Anda memerlukan akses,
+          hubungi koordinator layanan.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/tickets" className={buttonClass()}>

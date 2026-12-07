@@ -46,7 +46,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="rounded-xl border border-line bg-surface p-6 shadow-sm sm:p-8">
           <h2 className="text-h2 font-semibold text-ink">Masuk ke akun</h2>
           <p className="mt-1 text-body-sm text-ink-muted">
-            Gunakan akun petugas atau admin yang diberikan koordinator layanan.
+            Halaman ini khusus admin layanan. Warga tidak perlu login untuk mengirim keluhan.
           </p>
 
           {logoutNotice ? (
@@ -64,14 +64,20 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="mt-4 rounded-lg border border-line bg-surface-muted p-4 text-caption text-ink-muted">
           <p className="font-semibold text-ink">Akun demo</p>
           <p className="mt-1">
-            <span className="font-mono">admin@demo.local</span> (admin) &middot;{" "}
-            <span className="font-mono">petugas@demo.local</span> (petugas)
+            <span className="font-mono">admin@demo.local</span> (admin)
           </p>
           <p className="mt-1">Password akun demo tercantum di README proyek.</p>
+          <p className="mt-1">
+            Ingin mengirim keluhan? Kembali ke{" "}
+            <a href="/" className="font-medium text-brand-700 hover:underline">
+              beranda publik
+            </a>
+            .
+          </p>
         </div>
 
         <p className="mt-6 text-center text-caption text-ink-subtle">
-          Prioritas hasil AI hanya saran. Petugas menetapkan nilai final.
+          Prioritas hasil AI hanya saran. Admin menetapkan nilai final.
         </p>
       </div>
     </main>

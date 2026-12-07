@@ -15,11 +15,11 @@ import { getSessionUser } from "@/lib/auth";
 import { POST } from "@/app/api/tickets/[id]/correction/route";
 import { fakePrismaState, resetFakePrisma } from "./helpers/fake-prisma";
 
-const petugas: SessionUser = {
-  id: "user_petugas",
-  email: "petugas@demo.local",
-  nama: "Petugas Demo",
-  peran: "petugas",
+const admin: SessionUser = {
+  id: "user_admin",
+  email: "admin@demo.local",
+  nama: "Admin Demo",
+  peran: "admin",
 };
 
 function seedTicket(): void {
@@ -57,7 +57,7 @@ function context(): { params: Promise<{ id: string }> } {
 
 beforeEach(() => {
   resetFakePrisma();
-  vi.mocked(getSessionUser).mockResolvedValue(petugas);
+  vi.mocked(getSessionUser).mockResolvedValue(admin);
   seedTicket();
 });
 

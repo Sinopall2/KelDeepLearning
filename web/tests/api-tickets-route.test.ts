@@ -24,11 +24,11 @@ import {
   resetFakePrisma,
 } from "./helpers/fake-prisma";
 
-const petugas: SessionUser = {
-  id: "user_petugas",
-  email: "petugas@demo.local",
-  nama: "Petugas Demo",
-  peran: "petugas",
+const admin: SessionUser = {
+  id: "user_admin",
+  email: "admin@demo.local",
+  nama: "Admin Demo",
+  peran: "admin",
 };
 
 const prediction = {
@@ -57,7 +57,7 @@ function request(body: unknown): Request {
 
 beforeEach(() => {
   resetFakePrisma();
-  vi.mocked(getSessionUser).mockResolvedValue(petugas);
+  vi.mocked(getSessionUser).mockResolvedValue(admin);
   vi.mocked(predictComplaint).mockReset();
 });
 

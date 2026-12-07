@@ -21,11 +21,11 @@ import { MlClientError, predictComplaint } from "@/lib/mlClient";
 import { POST } from "@/app/api/ai/analyze/route";
 import { fakePrismaState, resetFakePrisma } from "./helpers/fake-prisma";
 
-const petugas: SessionUser = {
-  id: "user_petugas",
-  email: "petugas@demo.local",
-  nama: "Petugas Demo",
-  peran: "petugas",
+const admin: SessionUser = {
+  id: "user_admin",
+  email: "admin@demo.local",
+  nama: "Admin Demo",
+  peran: "admin",
 };
 
 function request(body: unknown): Request {
@@ -56,7 +56,7 @@ function prediction(confidence: number) {
 
 beforeEach(() => {
   resetFakePrisma();
-  vi.mocked(getSessionUser).mockResolvedValue(petugas);
+  vi.mocked(getSessionUser).mockResolvedValue(admin);
   vi.mocked(predictComplaint).mockReset();
   fakePrismaState.settings.push({ id: "s1", key: "confidenceThreshold", value: "0.90" });
 });
