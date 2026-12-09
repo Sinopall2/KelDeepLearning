@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pratinjau Komponen — AI Ticket</title>
+<style>
+  :root {
+    --canvas:#F8FAFC; --surface:#FFFFFF; --surface-muted:#F1F5F9; --line:#E2E8F0;
+    --ink:#0F172A; --ink-muted:#475569; --ink-subtle:#64748B;
+    --brand-50:#F0FDFA; --brand-100:#CCFBF1; --brand-700:#0F766E; --brand-800:#115E59;
+    --success:#047857; --success-soft:#D1FAE5;
+    --warning:#92400E; --warning-soft:#FEF3C7;
+    --danger:#B91C1C; --danger-soft:#FEE2E2;
+    --info:#0369A1; --info-soft:#E0F2FE;
+    --radius:12px; --shadow:0 1px 3px rgba(15,23,42,.10), 0 1px 2px rgba(15,23,42,.06);
+    --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--canvas); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.6; }
+  main { max-width:1100px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:1.5rem; line-height:2rem; margin:0 0 4px; }
+  h2 { font-size:1.25rem; line-height:1.75rem; margin:0 0 16px; }
+  h3 { font-size:1rem; line-height:1.5rem; margin:0 0 8px; }
+  p { margin:0 0 12px; color:var(--ink-muted); }
+  .lead { margin-bottom:28px; }
+  .grid { display:grid; gap:16px; }
+  .cols-2 { grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .stack { display:flex; flex-direction:column; gap:12px; }
+  .badge { display:inline-flex; align-items:center; gap:4px; border-radius:9999px; padding:2px 8px; font-size:.75rem; line-height:1rem; font-weight:500; white-space:nowrap; }
+  .saran { background:var(--surface-muted); color:var(--ink-muted); }
+  .cat-fasilitas { background:#E0F2FE; color:#075985; }
+  .cat-informasi { background:#E0E7FF; color:#3730A3; }
+  .cat-keamanan { background:#FEE2E2; color:#991B1B; }
+  .cat-kenyamanan { background:#D1FAE5; color:#065F46; }
+  .cat-ketepatan { background:#FEF3C7; color:#92400E; }
+  .cat-pelayanan { background:#F3E8FF; color:#6B21A8; }
+  .st-baru { background:#DBEAFE; color:#1D4ED8; }
+  .st-diproses { background:#E0E7FF; color:#4338CA; }
+  .st-selesai { background:#D1FAE5; color:#047857; }
+  .st-ditolak { background:#FEE2E2; color:#B91C1C; }
+  .st-review { background:#FEF3C7; color:#92400E; }
+  .pr-high { background:#FEE2E2; color:#B91C1C; }
+  .pr-medium { background:#FEF3C7; color:#92400E; }
+  .pr-low { background:#E2E8F0; color:#334155; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 16px; border-radius:8px; border:1px solid transparent; font:inherit; font-weight:600; font-size:.875rem; cursor:pointer; }
+  .btn-primary { background:var(--brand-700); color:#fff; }
+  .btn-primary:hover { background:var(--brand-800); }
+  .btn-secondary { background:var(--surface); color:var(--ink); border-color:var(--line); }
+  .btn-secondary:hover { background:var(--surface-muted); }
+  .btn-ghost { background:transparent; color:var(--brand-700); }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .btn:focus-visible, a:focus-visible { outline:none; box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--brand-700); }
+  .meter { height:8px; border-radius:9999px; background:var(--surface-muted); overflow:hidden; min-width:160px; flex:1; }
+  .meter > span { display:block; height:100%; border-radius:9999px; }
+  .conf-row { display:flex; align-items:center; gap:12px; font-size:.875rem; }
+  .conf-val { font-family:var(--mono); font-size:.8125rem; min-width:44px; text-align:right; }
+  .low > span { background:var(--danger); }
+  .mid > span { background:var(--warning); }
+  .high > span { background:var(--success); }
+  .alert { border:1px solid var(--warning-soft); background:var(--warning-soft); color:var(--warning); border-radius:8px; padding:12px 14px; font-size:.875rem; }
+  .alert strong { display:block; margin-bottom:2px; }
+  .banner-danger { border:1px solid #FECACA; background:var(--danger-soft); color:var(--danger); border-radius:8px; padding:12px 14px; font-size:.875rem; }
+  .banner-warning { border:1px solid #FDE68A; background:var(--warning-soft); color:var(--warning); border-radius:8px; padding:12px 14px; font-size:.875rem; }
+  .mono { font-family:var(--mono); font-size:.8125rem; }
+  .muted { color:var(--ink-muted); font-size:.875rem; }
+  .caption { color:var(--ink-subtle); font-size:.75rem; }
+  .prob { display:grid; grid-template-columns:150px 1fr 56px; gap:8px; align-items:center; font-size:.8125rem; }
+  .prob .bar { height:6px; background:var(--surface-muted); border-radius:9999px; overflow:hidden; }
+  .prob .bar > span { display:block; height:100%; background:var(--brand-700); border-radius:9999px; }
+  .prob .val { text-align:right; font-family:var(--mono); }
+  table { width:100%; border-collapse:collapse; font-size:.875rem; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--surface-muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-muted); }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .divider { height:1px; background:var(--line); margin:20px 0; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pratinjau Komponen UI</h1>
+  <p class="lead">Referensi statis Fase 2 — bukan aplikasi produksi. Token mengikuti
+    <span class="mono">docs/design/design_tokens.md</span> dan
+    <span class="mono">web/tailwind.config.ts</span>.</p>
+
+  <section class="card" style="margin-bottom:24px">
+    <h2>Tombol</h2>
+    <div class="row">
+      <button class="btn btn-primary">Analisis</button>
+      <button class="btn btn-secondary">Batal</button>
+      <button class="btn btn-ghost">Lihat detail</button>
+      <button class="btn btn-danger">Tolak tiket</button>
+      <button class="btn btn-primary" disabled style="opacity:.5;cursor:not-allowed">Menyimpan…</button>
+    </div>
+  </section>
+
+  <div class="grid cols-2" style="margin-bottom:24px">
+    <section class="card">
+      <h2>Badge kategori</h2>
+      <div class="row">
+        <span class="badge cat-fasilitas">Fasilitas</span>
+        <span class="badge cat-informasi">Informasi Layanan</span>
+        <span class="badge cat-keamanan">Keamanan</span>
+        <span class="badge cat-kenyamanan">Kenyamanan</span>
+        <span class="badge cat-ketepatan">Ketepatan Waktu</span>
+        <span class="badge cat-pelayanan">Pelayanan Petugas</span>
+      </div>
+      <div class="divider"></div>
+      <h3>Status tiket</h3>
+      <div class="row">
+        <span class="badge st-baru">Baru</span>
+        <span class="badge st-diproses">Diproses</span>
+        <span class="badge st-selesai">Selesai</span>
+        <span class="badge st-ditolak">Ditolak</span>
+        <span class="badge st-review">⚠ Perlu Review</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Badge prioritas</h2>
+      <div class="stack">
+        <div class="row"><span class="badge pr-high">HIGH</span><span class="badge saran">Saran AI</span><span class="caption">belum direview</span></div>
+        <div class="row"><span class="badge pr-medium">MEDIUM</span><span class="badge saran">Saran AI</span><span class="caption">belum direview</span></div>
+        <div class="row"><span class="badge pr-low">LOW</span><span class="badge saran">Saran AI</span><span class="caption">belum direview</span></div>
+        <div class="row"><span class="badge pr-medium">MEDIUM</span><span class="caption">sudah final oleh petugas</span></div>
+      </div>
+      <p class="caption" style="margin-top:12px">Prioritas tidak pernah otomatis final. Label “Saran AI” hilang setelah review.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:24px">
+    <h2>Bar confidence</h2>
+    <div class="stack">
+      <div class="conf-row">
+        <span style="min-width:72px">Kategori</span>
+        <div class="meter low" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-valuetext="Confidence 62 persen">
+          <span style="width:62%"></span>
+        </div>
+        <span class="conf-val">0,62</span><span class="badge st-review">Rendah</span>
+      </div>
+      <div class="conf-row">
+        <span style="min-width:72px">Prioritas</span>
+        <div class="meter mid" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" aria-valuetext="Confidence 55 persen">
+          <span style="width:55%"></span>
+        </div>
+        <span class="conf-val">0,55</span><span class="badge saran">Sedang</span>
+      </div>
+      <div class="conf-row">
+        <span style="min-width:72px">Kategori</span>
+        <div class="meter high" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" aria-valuetext="Confidence 91 persen">
+          <span style="width:91%"></span>
+        </div>
+        <span class="conf-val">0,91</span><span class="badge st-selesai">Tinggi</span>
+      </div>
+    </div>
+    <p class="caption" style="margin-top:12px">Warna hanya penanda rentang; angka dan label teks selalu ada.</p>
+  </section>
+
+  <section class="card" style="margin-bottom:24px">
+    <h2>Peringatan dan banner</h2>
+    <div class="stack">
+      <div class="alert" role="status">
+        <strong>⚠ Perlu review</strong>
+        Confidence kategori 0,62 — di bawah ambang 0,70. Periksa teks dan tentukan kategori final.
+      </div>
+      <div class="banner-warning" role="status">
+        <strong>MODE DEMO</strong> Hasil berasal dari aturan kata kunci, bukan model IndoBERT.
+        Jangan gunakan untuk menilai performa model.
+      </div>
+      <div class="banner-danger" role="status">
+        <strong>Layanan AI tidak tersedia</strong> Tiket tetap dapat dibuat dan diklasifikasi manual.
+        <button class="btn btn-secondary" style="margin-left:8px;min-height:32px">Coba lagi</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:24px">
+    <h2>Panel hasil AI</h2>
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div>
+        <h3 style="margin-bottom:8px">Keluhan</h3>
+        <p>Bagasi saya diterima dalam kondisi rusak setelah tiba di terminal. Saya berharap
+          ada penanganan dan informasi yang jelas.</p>
+      </div>
+      <span class="badge st-baru">BARU</span>
+    </div>
+    <div class="divider"></div>
+    <div class="grid cols-2">
+      <div class="stack">
+        <h3>Hasil AI</h3>
+        <div class="row"><span class="badge cat-keamanan">Keamanan</span><span class="badge saran">Saran AI</span></div>
+        <div class="conf-row"><span style="min-width:72px">Kategori</span><div class="meter high"><span style="width:91%"></span></div><span class="conf-val">0,91</span></div>
+        <div class="row"><span class="badge pr-high">HIGH</span><span class="badge saran">Saran AI</span></div>
+        <div class="conf-row"><span style="min-width:72px">Prioritas</span><div class="meter mid"><span style="width:55%"></span></div><span class="conf-val">0,55</span></div>
+        <p class="caption">Model <span class="mono">indobert_B_kategori</span> · 1,8 dtk · 05 Des 2026 08:12 WIB</p>
+      </div>
+      <div>
+        <h3>Probabilitas kategori</h3>
+        <div class="stack" style="gap:6px">
+          <div class="prob"><span>Keamanan ✓</span><div class="bar"><span style="width:91%"></span></div><span class="val">0,91</span></div>
+          <div class="prob"><span>Ketepatan Waktu</span><div class="bar"><span style="width:4%"></span></div><span class="val">0,04</span></div>
+          <div class="prob"><span>Pelayanan Petugas</span><div class="bar"><span style="width:2%"></span></div><span class="val">0,02</span></div>
+          <div class="prob"><span>Fasilitas</span><div class="bar"><span style="width:1%"></span></div><span class="val">0,01</span></div>
+          <div class="prob"><span>Informasi Layanan</span><div class="bar"><span style="width:1%"></span></div><span class="val">0,01</span></div>
+          <div class="prob"><span>Kenyamanan</span><div class="bar"><span style="width:1%"></span></div><span class="val">0,01</span></div>
+        </div>
+        <p class="caption" style="margin-top:8px">Baris bertanda ✓ adalah prediksi, bukan jaminan benar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Contoh tabel tiket</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <caption class="sr-only">Contoh daftar tiket</caption>
+        <thead>
+          <tr><th scope="col">Kode</th><th scope="col">Keluhan</th><th scope="col">Kategori</th><th scope="col">Prioritas</th><th scope="col">Status</th><th scope="col">Waktu</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">TKT-20261205-0001</td>
+            <td>Bagasi rusak setelah tiba…<br><span class="badge st-review">⚠ Perlu Review</span></td>
+            <td><span class="badge cat-keamanan">Keamanan</span></td>
+            <td><span class="badge pr-high">HIGH</span> <span class="badge saran">Saran AI</span></td>
+            <td><span class="badge st-baru">Baru</span></td>
+            <td class="muted">08:12</td>
+          </tr>
+          <tr>
+            <td class="mono">TKT-20261205-0002</td>
+            <td>Pengemudi menolak mengangkut penumpang…</td>
+            <td><span class="badge cat-pelayanan">Pelayanan Petugas</span></td>
+            <td><span class="badge pr-medium">MEDIUM</span></td>
+            <td><span class="badge st-diproses">Diproses</span></td>
+            <td class="muted">07:40</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Eksperimen,ID_Eksperimen,Model,Accuracy,Precision_Macro,Recall_Macro,F1_Macro,Precision_Weighted,Recall_Weighted,F1_Weighted,Inference_Time_Sec,Model_Size_MB
+Skenario A - Kategori,A_kategori,TF-IDF + SVM,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0437,0.02
+Skenario A - Kategori,A_kategori,BiLSTM,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.7232,0.47
+Skenario A - Kategori,A_kategori,IndoBERT,1.0,1.0,1.0,1.0,1.0,1.0,1.0,2.398,475.42
+Skenario A - Prioritas,A_prioritas,TF-IDF + SVM,0.4984,0.5312,0.4751,0.487,0.5121,0.4984,0.4898,0.0679,0.07
+Skenario A - Prioritas,A_prioritas,BiLSTM,0.482,0.5188,0.4866,0.4936,0.5031,0.482,0.4851,0.0147,0.47
+Skenario A - Prioritas,A_prioritas,IndoBERT,0.4673,0.5142,0.474,0.4828,0.4951,0.4673,0.4719,1.2598,475.42
+Skenario B - Kategori,B_kategori,TF-IDF + SVM,0.6027,0.7268,0.6242,0.6071,0.7343,0.6027,0.5965,0.1932,0.24
+Skenario B - Kategori,B_kategori,BiLSTM,0.4805,0.5115,0.4911,0.4497,0.4908,0.4805,0.4371,0.0484,1.03
+Skenario B - Kategori,B_kategori,IndoBERT,0.7725,0.8,0.7804,0.7778,0.7848,0.7725,0.7669,1.2217,475.42

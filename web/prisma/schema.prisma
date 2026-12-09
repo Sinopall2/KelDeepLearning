@@ -1,0 +1,152 @@
+// Skema database AI Customer Service & Ticket Management.
+// SQLite dipakai untuk demo; enum disimpan sebagai String agar portabel
+// ke PostgreSQL/MySQL dan tetap divalidasi di lapisan aplikasi (Zod).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  nama         String
+  passwordHash String
+  peran        String   @default("petugas") // "admin" | "petugas"
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdTickets  Ticket[]     @relation("TicketCreatedBy")
+  updatedTickets  Ticket[]     @relation("TicketUpdatedBy")
+  events          TicketEvent[]
+  corrections     Correction[]
+  settingsUpdated Setting[]    @relation("SettingUpdatedBy")
+
+  @@index([peran, isActive])
+  @@index([createdAt])
+}
+
+model Ticket {
+  id                  String    @id @default(cuid())
+  kode                String    @unique // TKT-YYYYMMDD-NNNN
+  teks                String
+  moda                String? // PESAWAT, KERETA, BUS, ANGKOT, KAPAL, ...
+  pelaporNama         String? // nama pelapor fiktif (opsional)
+  pelaporKontak       String? // kontak opsional, tidak ditampilkan publik
+  sumber              String    @default("PETUGAS") // WARGA | PETUGAS
+  trackingToken       String?   @unique
+  status              String    @default("BARU") // BARU | DIPROSES | SELESAI | DITOLAK
+  kategoriAi          String?
+  prioritasAi         String?
+  confidenceKategori  Float?
+  confidencePrioritas Float?
+  kategoriFinal       String?
+  prioritasFinal      String?
+  modelVersion        String?
+  isReviewed          Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  startedAt           DateTime?
+  resolvedAt          DateTime?
+  rejectedAt          DateTime?
+  createdById         String?
+  updatedById         String?
+
+  createdBy      User?           @relation("TicketCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy      User?           @relation("TicketUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  events         TicketEvent[]
+  predictionLogs PredictionLog[]
+  corrections    Correction[]
+
+  @@index([status])
+  @@index([kategoriFinal])
+  @@index([prioritasFinal])
+  @@index([moda])
+  @@index([createdAt])
+  @@index([isReviewed])
+  @@index([status, isReviewed])
+  @@index([kategoriFinal, createdAt])
+  @@index([prioritasFinal, createdAt])
+}
+
+model TicketEvent {
+  id        String   @id @default(cuid())
+  ticketId  String
+  actorId   String?
+  tipe      String // DIBUAT | REVIEW | KOREKSI | STATUS | CATATAN
+  nilaiLama String?
+  nilaiBaru String?
+  catatan   String?
+  metadata  String? // JSON string untuk data tambahan
+  createdAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor  User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+  @@index([actorId])
+  @@index([tipe])
+}
+
+model PredictionLog {
+  id                    String   @id @default(cuid())
+  ticketId              String?
+  inputTeks             String
+  outputJson            String? // respons lengkap dari service AI
+  kategoriLabel         String?
+  kategoriConfidence    Float?
+  prioritasLabel        String?
+  prioritasConfidence   Float?
+  probabilitasKategori  String? // JSON string
+  probabilitasPrioritas String? // JSON string
+  modelVersion          String?
+  latencyMs             Float?
+  isMock                Boolean  @default(false)
+  errorCode             String?
+  errorMessage          String?
+  createdAt             DateTime @default(now())
+
+  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+  @@index([createdAt])
+  @@index([isMock])
+  @@index([modelVersion])
+}
+
+model Correction {
+  id         String   @id @default(cuid())
+  ticketId   String
+  actorId    String?
+  field      String // kategori | prioritas
+  nilaiAi    String?
+  nilaiFinal String
+  alasan     String?
+  createdAt  DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor  User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+  @@index([field])
+  @@index([actorId])
+}
+
+model Setting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  deskripsi   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+
+  updatedBy User? @relation("SettingUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([updatedById])
+}

@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: #fffef8;
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased;
+}
+
+::selection {
+  @apply bg-brand-100 text-ink;
+}
+
+.lapoin-brand-mark {
+  position: relative;
+  box-shadow: 4px 4px 0 #25364a;
+}
+
+.lapoin-brand-mark::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #25364a;
+}
+
+.lapoin-grid {
+  background-image:
+    linear-gradient(rgba(37, 54, 74, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 54, 74, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.lapoin-tape {
+  clip-path: polygon(4% 0, 96% 5%, 100% 94%, 2% 100%);
+}
+
+@keyframes login-flow {
+  to {
+    transform: translateY(-2px);
+  }
+}
+
+.login-flow-step {
+  animation: login-flow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes transit-route-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.transit-route-flow {
+  animation: transit-route-flow 2.4s linear infinite;
+}
+
+.transit-route-flow-delayed {
+  animation-duration: 3s;
+}
+
+.transit-route-flow-slower {
+  animation-duration: 3.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.lenis,
+  html.lenis body {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .transit-route-flow {
+    animation: none !important;
+  }
+}
