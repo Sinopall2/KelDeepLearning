@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Icon } from "@/components/ui/Icon";
@@ -79,6 +80,7 @@ function gabungTeks(teks: string, lokasi: string): string {
  * - `page`: halaman /keluhan (judul halaman sudah ada, ada tombol Batal).
  */
 export function KeluhanForm({ variant = "page" }: { variant?: "hero" | "page" }) {
+  const router = useRouter();
   const [nama, setNama] = useState("");
   const [kontak, setKontak] = useState("");
   const [moda, setModa] = useState("");
@@ -192,6 +194,8 @@ export function KeluhanForm({ variant = "page" }: { variant?: "hero" | "page" })
       }
       setResult(success);
       setLoading(false);
+      // Muat ulang data server agar feed "Laporan warga terbaru" langsung memuat laporan ini.
+      router.refresh();
     } catch {
       setFormError("Tidak dapat menghubungi server. Isian Anda belum hilang; coba lagi.");
       setLoading(false);

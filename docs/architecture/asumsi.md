@@ -547,6 +547,10 @@ Tanggal: 6 Desember 2026.
   peta rute beranimasi, feed laporan terbaru), dengan penyesuaian berikut:
   - **Feed "Laporan warga terbaru" dibuat anonim**: hanya kategori final, prioritas final, moda,
     status, dan waktu. Tanpa kode tiket, teks keluhan, nama, kontak, atau hasil AI (US-W2, US-W3).
+    Feed memuat 9 tiket terbaru **apa pun statusnya**, termasuk yang belum ditinjau admin
+    (ditandai "Belum diklasifikasi"; kategori AI tidak ditampilkan). Feed diperbarui langsung
+    setelah warga mengirim laporan (`router.refresh()`) dan otomatis tiap 15 detik selama tab
+    terlihat; laporan berumur < 15 menit diberi penanda "Baru masuk".
   - **Peta rute adalah ilustrasi** (dilabeli "Simulasi" dan "bukan posisi armada sebenarnya");
     nama halte dibuat generik. Kartu rute menampilkan jumlah tiket aktif (BARU/DIPROSES) asli
     per moda BUS, KERETA, ANGKOT.

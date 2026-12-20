@@ -132,6 +132,8 @@ export const PORTAL_MODA = ["BUS", "KERETA", "ANGKOT"] as const;
 export type PortalModa = (typeof PORTAL_MODA)[number];
 
 export interface PortalLaporanItem {
+  /** Kunci tampilan anonim (bukan id/kode tiket). */
+  key: string;
   kategori: string | null;
   prioritas: string | null;
   moda: string | null;
@@ -164,8 +166,8 @@ export async function getPublicPortalOverview(): Promise<PortalOverview> {
       where: { status: { in: ["BARU", "DIPROSES"] }, moda: { in: [...PORTAL_MODA] } },
       _count: { _all: true },
     }),
+    // Semua tiket terbaru tampil apa pun statusnya, termasuk yang belum ditinjau admin.
     prisma.ticket.findMany({
-      where: { kategoriFinal: { not: null } },
       orderBy: { createdAt: "desc" },
       take: PORTAL_FEED_LIMIT,
       select: {
@@ -193,7 +195,8 @@ export async function getPublicPortalOverview(): Promise<PortalOverview> {
     rataRataSelesaiMenit:
       durasi.length > 0 ? durasi.reduce((a, b) => a + b, 0) / durasi.length : null,
     aktifPerModa,
-    terbaru: terbaru.map((t) => ({
+    terbaru: terbaru.map((t, index) => ({
+      key: `${t.createdAt.getTime()}-${terbaru.filter((u, j) => j < index && u.createdAt.getTime() === t.createdAt.getTime()).length}`,
       kategori: t.kategoriFinal,
       prioritas: t.prioritasFinal,
       moda: t.moda,

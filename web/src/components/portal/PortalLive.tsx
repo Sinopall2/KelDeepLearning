@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { Reveal, usePrefersReducedMotion } from "@/components/portal/motion";
@@ -49,6 +50,36 @@ function kondisiRute(jumlah: number): { label: string; tone: string } {
 
 type Filter = "SEMUA" | Kategori;
 
+/** Interval pembaruan otomatis feed (ms). */
+const REFRESH_MS = 15_000;
+/** Laporan yang masuk dalam rentang ini diberi penanda "Baru masuk". */
+const BARU_MASUK_MS = 15 * 60_000;
+
+/**
+ * Memuat ulang data server (feed + jumlah per moda) secara berkala selama tab
+ * terlihat. State klien (filter, rute) tetap dipertahankan oleh router.refresh().
+ */
+function useAutoRefresh(): number | null {
+  const router = useRouter();
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const tick = () => {
+      if (document.visibilityState === "visible") {
+        router.refresh();
+        setNow(Date.now());
+      }
+    };
+    const timer = window.setInterval(tick, REFRESH_MS);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [router]);
+  return now;
+}
+
 export function PortalLive({
   aktifPerModa,
   terbaru,
@@ -57,6 +88,7 @@ export function PortalLive({
   terbaru: PortalLaporanItem[];
 }) {
   const reduced = usePrefersReducedMotion();
+  const now = useAutoRefresh();
   const [route, setRoute] = useState<RouteKey>("all");
   const [station, setStation] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("SEMUA");
@@ -203,8 +235,8 @@ export function PortalLive({
               Laporan warga terbaru
             </h2>
             <p className="mt-1 max-w-2xl text-body-md text-ink-muted">
-              Transparansi antrean keluhan yang sedang ditangani. Identitas pelapor, kode tiket,
-              dan isi keluhan tidak ditampilkan.
+              Setiap keluhan yang masuk langsung tampil di sini, apa pun statusnya, dan diperbarui
+              otomatis. Identitas pelapor, kode tiket, dan isi keluhan tidak ditampilkan.
             </p>
           </div>
           <div role="group" aria-label="Saring kategori" className="flex flex-wrap gap-2">
@@ -238,7 +270,7 @@ export function PortalLive({
         ) : (
           <ul key={filter} className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
             {tampil.map((item, index) => (
-              <LaporanCard key={`${item.createdAt}-${index}`} item={item} index={index} animate={!reduced} />
+              <LaporanCard key={item.key} item={item} index={index} animate={!reduced} now={now} />
             ))}
           </ul>
         )}
@@ -251,11 +283,14 @@ function LaporanCard({
   item,
   index,
   animate,
+  now,
 }: {
   item: PortalLaporanItem;
   index: number;
   animate: boolean;
+  now: number | null;
 }) {
+  const baruMasuk = now !== null && now - new Date(item.createdAt).getTime() < BARU_MASUK_MS;
   const kategori = item.kategori && isKategori(item.kategori) ? item.kategori : null;
   const status = isStatus(item.status) ? item.status : null;
   const prioritas = item.prioritas && isPrioritas(item.prioritas) ? item.prioritas : null;
@@ -263,7 +298,7 @@ function LaporanCard({
 
   return (
     <li
-      className={`flex flex-col justify-between gap-4 rounded-lg border border-line bg-surface p-5 transition-[border-color,box-shadow] duration-200 ease-standard hover:border-brand-700 hover:shadow-md sm:p-6 ${
+      className={`flex flex-col justify-between gap-4 rounded-lg border bg-surface p-5 ${baruMasuk ? "border-brand-700" : "border-line"} transition-[border-color,box-shadow] duration-200 ease-standard hover:border-brand-700 hover:shadow-md sm:p-6 ${
         animate ? "animate-rise-in" : ""
       }`}
       style={animate ? { animationDelay: `${Math.min(index, 8) * 60}ms` } : undefined}
@@ -273,13 +308,18 @@ function LaporanCard({
           <span className="inline-flex items-center gap-1.5 text-label-sm text-ink-muted">
             <Icon name={item.moda === "KERETA" ? "train" : "bus"} size={16} />
             {moda}
+            {baruMasuk ? (
+              <span className={`${pill} ml-1 bg-sunbeam text-sunbeam-ink`}>Baru masuk</span>
+            ) : null}
           </span>
           {status ? (
             <span className={`${pill} ${STATUS_PILL[status]}`}>{STATUS_TAMPILAN[status]}</span>
           ) : null}
         </div>
         <p className="text-body-lg text-ink">
-          Keluhan {kategori ? KATEGORI_TAMPILAN[kategori].toLowerCase() : "transportasi"}
+          {kategori
+            ? `Keluhan ${KATEGORI_TAMPILAN[kategori].toLowerCase()}`
+            : "Keluhan baru, menunggu klasifikasi petugas"}
         </p>
       </div>
       <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
@@ -288,7 +328,9 @@ function LaporanCard({
             <span className={`${pill} bg-surface-tint text-brand-800`}>
               {KATEGORI_TAMPILAN[kategori]}
             </span>
-          ) : null}
+          ) : (
+            <span className={`${pill} bg-surface-muted text-ink-muted`}>Belum diklasifikasi</span>
+          )}
           {prioritas ? (
             <span
               className={`${pill} ${
