@@ -527,3 +527,27 @@ Tanggal: 6 Desember 2026.
 | Tiket saat ml-service mati | 201; `ai=null`, kategori/prioritas kosong, `isReviewed=false`; `PredictionLog` gagal `errorCode=unavailable`; setelah service dinyalakan, analisis ulang 200 -> `FASILITAS` 0,9919, `PredictionLog` sukses + event `ANALISIS_ULANG` |
 | `npx tsc --noEmit` | Lulus tanpa error |
 | `npm run build` | Lulus; route `/api/tickets/[id]/reanalyze` terdaftar dinamis |
+
+## 7. Restyle UI ke desain Stitch laporIN! (20 Desember 2026)
+
+### A-33 — Identitas visual laporIN!
+
+- **Asumsi**: nama tampilan aplikasi menjadi **laporIN!** dengan token warna, tipografi
+  (Red Hat Display, Instrument Sans, Spline Sans Mono), radius, dan gerak dari
+  `docs/design/stitch_laporin_citizen_portal_ui/.../laporin_design_system.md`.
+- **Dasar**: desain Stitch yang disediakan tim. Nama token Tailwind lama dipertahankan agar
+  semua komponen ikut berubah tanpa disentuh satu per satu.
+- **Dampak**: font dimuat lewat `next/font/google` (diunduh saat build, di-host sendiri);
+  ikon Material Symbols diganti `components/ui/Icon.tsx` (SVG inline, tanpa CDN).
+- **Status**: keputusan implementasi.
+
+### A-34 — Elemen desain Stitch yang tidak diterapkan
+
+- **Asumsi**: di beranda warga, feed "Laporan warga terbaru", peta rute/armada langsung, dan
+  pilihan "Tingkat urgensi" oleh warga tidak diterapkan. Form lapor inline juga diganti
+  tautan ke `/keluhan`, dan kartu "Lacak status" hanya mengirim `kode` ke `/cek-status`.
+- **Dasar**: isi keluhan tidak boleh tampil di halaman publik; data armada/rute tidak ada di
+  sistem (akan menjadi data karangan); prioritas ditetapkan AI (saran) dan admin, bukan warga;
+  token tidak boleh masuk URL (A-31). Library gerak (GSAP, Lenis, Motion) tidak ditambahkan;
+  animasi masuk memakai keyframe Tailwind dan menghormati `prefers-reduced-motion`.
+- **Status**: keputusan implementasi.

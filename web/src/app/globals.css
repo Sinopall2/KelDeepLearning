@@ -7,7 +7,7 @@
 }
 
 html {
-  background: #f8fafc;
+  background: #f4faff;
   scroll-behavior: smooth;
 }
 
@@ -15,8 +15,22 @@ body {
   @apply bg-canvas text-ink antialiased;
 }
 
+@layer base {
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  table,
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 ::selection {
-  @apply bg-brand-100 text-ink;
+  @apply bg-sunbeam-soft text-sunbeam-ink;
 }
 
 @media (prefers-reduced-motion: reduce) {

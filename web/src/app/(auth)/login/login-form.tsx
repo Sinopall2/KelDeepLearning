@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { buttonClass, errorTextClass, inputClass, labelClass } from "@/lib/ui";
+import { Icon } from "@/components/ui/Icon";
+import { buttonClass, helpTextClass, inputClass, labelClass } from "@/lib/ui";
 
 interface LoginErrorResponse {
   error?: {
@@ -98,10 +99,17 @@ export function LoginForm({ nextPath }: { nextPath: string | null }) {
         className={buttonClass({ size: "lg", fullWidth: true })}
         aria-busy={loading}
       >
-        {loading ? "Memproses…" : "Masuk"}
+        {loading ? (
+          "Memproses…"
+        ) : (
+          <>
+            Masuk
+            <Icon name="arrowRight" size={18} />
+          </>
+        )}
       </button>
 
-      <p className={errorTextClass}>
+      <p className={helpTextClass}>
         Tidak ada registrasi publik. Hubungi admin bila akun belum tersedia.
       </p>
     </form>
