@@ -1,0 +1,508 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>laporIN! — Buat Tiket Baru</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sunbeam-soft': '#FFF1B9',
+        'on-sunbeam-soft': '#393000',
+        'sky-tint': '#E7F2FF',
+        'on-sky-tint': '#003352',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#00507D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0369A1',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#6D5E00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FCDF46',
+        'light-on-secondary-container': '#393000',
+        'light-tertiary': '#733F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBBE',
+        'light-on-tertiary-container': '#4C2700',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4FAFF',
+        'light-on-background': '#161C20',
+        'light-surface': '#F4FAFF',
+        'light-surface-dim': '#D5DBE0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EEF4F9',
+        'light-surface-container': '#E7F2FF',
+        'light-surface-container-high': '#DCE8F5',
+        'light-surface-container-highest': '#D1E0EE',
+        'light-on-surface': '#161C20',
+        'light-surface-variant': '#DCE3ED',
+        'light-on-surface-variant': '#40474F',
+        'light-outline': '#707881',
+        'light-outline-variant': '#C0C7D1',
+        'light-inverse-surface': '#161C20',
+        'light-inverse-on-surface': '#EBF1F6',
+        'light-inverse-primary': '#94CCFF',
+        'dark-primary': '#94CCFF',
+        'dark-on-primary': '#003352',
+        'dark-primary-container': '#0369A1',
+        'dark-on-primary-container': '#CBE4FF',
+        'dark-secondary': '#E2C62D',
+        'dark-on-secondary': '#393000',
+        'dark-secondary-container': '#524600',
+        'dark-on-secondary-container': '#FFF1B9',
+        'dark-tertiary': '#FFB878',
+        'dark-on-tertiary': '#4C2700',
+        'dark-tertiary-container': '#6C3A00',
+        'dark-on-tertiary-container': '#FFDBBE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0E1418',
+        'dark-on-background': '#DDE3E8',
+        'dark-surface': '#0E1418',
+        'dark-surface-dim': '#0E1418',
+        'dark-surface-bright': '#343A3E',
+        'dark-surface-container-lowest': '#090F12',
+        'dark-surface-container-low': '#161C20',
+        'dark-surface-container': '#1A2024',
+        'dark-surface-container-high': '#242B2F',
+        'dark-surface-container-highest': '#2F363A',
+        'dark-on-surface': '#DDE3E8',
+        'dark-surface-variant': '#40474F',
+        'dark-on-surface-variant': '#C0C7D1',
+        'dark-outline': '#8A919A',
+        'dark-outline-variant': '#40474F',
+        'dark-inverse-surface': '#DDE3E8',
+        'dark-inverse-on-surface': '#2B3135',
+        'dark-inverse-primary': '#006399',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '380ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Sidebar (Shell parity with DashboardAdmin) -->
+    <aside class="w-[260px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant hidden lg:flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-md bg-light-secondary-container border border-light-outline-variant flex items-center justify-center text-light-on-secondary-container">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">campaign</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-primary leading-none">laporIN!</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posko Transportasi</span>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav aria-label="Menu Admin" class="flex flex-col gap-gutter-xs">
+          <a href="../dashboard-admin/DashboardAdmin.html" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-md text-light-on-surface-variant hover:bg-sky-tint hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../dashboard-admin/DashboardAdmin.html#tiket-high" class="flex items-center justify-between gap-gutter-sm px-3.5 py-2.5 rounded-md bg-sunbeam-soft text-on-sunbeam-soft border border-light-outline-variant">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">confirmation_number</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Tiket</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">16</span>
+            </span>
+          </a>
+          <a href="../dashboard-admin/DashboardAdmin.html#distribusi" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-md text-light-on-surface-variant hover:bg-sky-tint hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Analisis</span>
+          </a>
+          <a href="../dashboard-admin/DashboardAdmin.html#tren-harian" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-md text-light-on-surface-variant hover:bg-sky-tint hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Laporan</span>
+          </a>
+          <a href="../portal-warga/PortalWarga.html" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-md text-light-on-surface-variant hover:bg-sky-tint hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Portal Warga</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom User -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-surface-variant">
+        <div class="flex items-center gap-gutter-sm p-2.5 rounded-md bg-sky-tint">
+          <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm">AD</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface leading-tight">Admin Demo</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Petugas Posko</span>
+          </div>
+        </div>
+        <button type="button" class="flex items-center gap-gutter-sm px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant">Manajemen tiket keluhan transportasi</span>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Online" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Admin Demo</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg max-w-[1180px] w-full mx-auto">
+        <!-- Back link & Header -->
+        <section class="flex flex-col gap-gutter-sm page-enter">
+          <a href="../dashboard-admin/DashboardAdmin.html#tiket-high" class="inline-flex items-center gap-gutter-xs self-start font-label text-label-lg text-light-primary hover:underline">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Kembali ke daftar tiket</span>
+          </a>
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Buat Tiket Baru</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Catat keluhan pelanggan secara lengkap. Nilai final kategori dan prioritas ditetapkan petugas di halaman detail.
+            </p>
+          </div>
+        </section>
+
+        <!-- Two-Column Creative Layout -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left Form Card (8 cols) -->
+          <div class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-sm page-enter">
+            <form id="create-ticket-form" class="flex flex-col gap-gutter-lg">
+              <!-- Quick Templates -->
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Template cepat (klik untuk mengisi contoh)</span>
+                <div class="flex flex-wrap gap-gutter-xs">
+                  <button type="button" data-mode="Bus Kota / BRT" data-tpl="Bus Koridor 1 yang saya tunggu di Halte Harmoni terlambat lebih dari satu jam tanpa penjelasan petugas." class="tpl-chip px-3 py-1.5 rounded-full bg-sky-tint text-on-sky-tint border border-light-outline-variant font-label text-label-sm hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors duration-state-change">Keterlambatan Bus</button>
+                  <button type="button" data-mode="Halte &amp; Stasiun" data-tpl="Eskalator menuju peron keberangkatan Stasiun Manggarai berhenti mendadak dan membahayakan penumpang." class="tpl-chip px-3 py-1.5 rounded-full bg-sky-tint text-on-sky-tint border border-light-outline-variant font-label text-label-sm hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors duration-state-change">Eskalator Rusak</button>
+                  <button type="button" data-mode="Angkot / Mikrotrans" data-tpl="Ventilasi udara di dalam Mikrotrans JAK-14 sangat pengap dan penumpang melebihi kapasitas." class="tpl-chip px-3 py-1.5 rounded-full bg-sky-tint text-on-sky-tint border border-light-outline-variant font-label text-label-sm hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors duration-state-change">Ventilasi Angkot</button>
+                  <button type="button" data-mode="Kereta / KRL" data-tpl="Petugas loket stasiun menolak membantu penumpang difabel yang hendak naik ke peron." class="tpl-chip px-3 py-1.5 rounded-full bg-sky-tint text-on-sky-tint border border-light-outline-variant font-label text-label-sm hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors duration-state-change">Layanan Petugas</button>
+                </div>
+              </div>
+
+              <!-- Teks keluhan -->
+              <div class="flex flex-col gap-1.5">
+                <label for="complaint-text" class="flex items-center justify-between gap-2 font-label text-label-lg text-light-on-surface">
+                  <span>
+                    <span data-design-text-token="label-lg">Teks keluhan</span>
+                    <span class="text-light-error" aria-hidden="true">*</span>
+                  </span>
+                  <span id="char-counter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">0/2000</span>
+                </label>
+                <textarea id="complaint-text" rows="4" minlength="10" maxlength="2000" required placeholder="Contoh: Bus yang saya tunggu di halte terlambat lebih dari satu jam tanpa penjelasan petugas." class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none"></textarea>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+                  <div id="char-progress" class="h-full rounded-full bg-light-primary transition-transform duration-state-change" style="width: 0%;"></div>
+                </div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Tulis kejadian, lokasi, waktu, dan dampak keluhan. Minimal 10 karakter.</span>
+              </div>
+
+              <!-- Tappable Moda Transportasi Cards -->
+              <div class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Moda transportasi</span>
+                <input type="hidden" id="transport-mode" value>
+                <div id="mode-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+                  <button type="button" data-mode="Bus Kota / BRT" class="mode-card flex flex-col items-center gap-1.5 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-sky-tint transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">directions_bus</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Bus / BRT</span>
+                  </button>
+                  <button type="button" data-mode="Kereta / KRL" class="mode-card flex flex-col items-center gap-1.5 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-sky-tint transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">train</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Kereta / KRL</span>
+                  </button>
+                  <button type="button" data-mode="Angkot / Mikrotrans" class="mode-card flex flex-col items-center gap-1.5 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-sky-tint transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">airport_shuttle</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Mikrotrans</span>
+                  </button>
+                  <button type="button" data-mode="Halte &amp; Stasiun" class="mode-card flex flex-col items-center gap-1.5 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-sky-tint transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">hail</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Halte &amp; Stasiun</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Nama pelapor -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Nama pelapor (opsional, fiktif)</span>
+                <input id="reporter-name" type="text" placeholder="Contoh: Sari" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Jangan menuliskan identitas asli. Data demo harus fiktif.</span>
+              </label>
+
+              <!-- Action Row -->
+              <div class="flex items-center justify-end gap-gutter-sm pt-2 border-t border-light-surface-variant">
+                <a href="../daftar-tiket/DaftarTiket.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-sky-tint active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Batal</span>
+                </a>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-transform duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Simpan tiket</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Save Confirmation Banner -->
+            <div id="save-banner" class="hidden mt-gutter-md p-gutter-md rounded-md bg-success-container text-on-success-container flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                <span id="save-banner-text" data-design-text-token="label-lg" class="font-label text-label-lg">Tiket berhasil disimpan!</span>
+              </div>
+              <a href="../daftar-tiket/DaftarTiket.html" data-design-text-token="label-lg" class="font-label text-label-lg underline">Lihat daftar tiket</a>
+            </div>
+          </div>
+
+          <!-- Right Guidance & Live AI Triage Column (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-lg page-enter">
+            <!-- Card 1: Live AI Triage Preview -->
+            <article data-component-id="card-filled-sunbeam" data-component-type="card" data-component-variant="filled" class="bg-sunbeam-soft border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-sunbeam-soft">Pratinjau triase AI</h2>
+                <span class="material-symbols-outlined text-[20px] text-on-sunbeam-soft" aria-hidden="true">auto_awesome</span>
+              </header>
+              <div class="bg-light-surface-container-lowest rounded-md p-gutter-md border border-light-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Saran kategori</span>
+                  <span id="ai-cat-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sky-tint text-on-sky-tint">Menunggu teks</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Saran prioritas</span>
+                  <span id="ai-prio-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant">Belum dinilai</span>
+                </div>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-sunbeam-soft text-pretty">
+                Prioritas AI hanya saran; nilai final ditetapkan petugas setelah tiket tersimpan.
+              </p>
+            </article>
+
+            <!-- Card 2: Interactive Checklist Panduan -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Panduan singkat</h2>
+                <span class="w-8 h-8 rounded-md bg-sky-tint text-on-sky-tint flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
+                </span>
+              </header>
+              <ul class="flex flex-col gap-gutter-sm text-light-on-surface-variant font-body text-body-md">
+                <li class="flex items-center gap-2">
+                  <span id="chk-len-icon" class="material-symbols-outlined text-[18px] text-light-outline" aria-hidden="true">radio_button_unchecked</span>
+                  <span>Minimal 10 karakter kronologi.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span id="chk-mode-icon" class="material-symbols-outlined text-[18px] text-light-outline" aria-hidden="true">radio_button_unchecked</span>
+                  <span>Pilih moda transportasi terkait.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+                  <span>Hindari data pribadi sungguhan.</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Libraries: Lenis, GSAP, Motion -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@11.11.17/dist/motion.js"></script>
+
+  <script>
+    (function () {
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (window.Lenis && !prefersReduced) {
+        var lenis = new window.Lenis({ duration: 1.05 });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+      }
+
+      if (window.gsap && !prefersReduced) {
+        window.gsap.from('.page-enter', {
+          y: 16, opacity: 0, duration: 0.45, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity'
+        });
+      }
+
+      var textarea = document.getElementById('complaint-text');
+      var counter = document.getElementById('char-counter');
+      var progress = document.getElementById('char-progress');
+      var modeInput = document.getElementById('transport-mode');
+      var aiCat = document.getElementById('ai-cat-badge');
+      var aiPrio = document.getElementById('ai-prio-badge');
+      var chkLen = document.getElementById('chk-len-icon');
+      var chkMode = document.getElementById('chk-mode-icon');
+
+      function updateAiAndChecklist() {
+        var txt = textarea.value.toLowerCase();
+        var len = textarea.value.length;
+        counter.textContent = len + '/2000';
+        progress.style.width = Math.min(100, Math.round((len / 200) * 100)) + '%';
+
+        if (len >= 10) {
+          chkLen.textContent = 'check_circle';
+          chkLen.classList.remove('text-light-outline');
+          chkLen.classList.add('text-success');
+        } else {
+          chkLen.textContent = 'radio_button_unchecked';
+          chkLen.classList.add('text-light-outline');
+          chkLen.classList.remove('text-success');
+        }
+
+        if (txt.includes('terlambat') || txt.includes('jadwal')) {
+          aiCat.textContent = 'Ketepatan Waktu';
+          aiPrio.textContent = 'High (Saran AI)';
+        } else if (txt.includes('eskalator') || txt.includes('rusak') || txt.includes('lampu')) {
+          aiCat.textContent = 'Fasilitas';
+          aiPrio.textContent = 'High (Saran AI)';
+        } else if (txt.includes('ventilasi') || txt.includes('pengap') || txt.includes('sesak')) {
+          aiCat.textContent = 'Kenyamanan';
+          aiPrio.textContent = 'Medium (Saran AI)';
+        } else if (txt.includes('petugas') || txt.includes('loket') || txt.includes('difabel')) {
+          aiCat.textContent = 'Pelayanan Petugas';
+          aiPrio.textContent = 'High (Saran AI)';
+        } else if (len >= 10) {
+          aiCat.textContent = 'Informasi Layanan';
+          aiPrio.textContent = 'Medium (Saran AI)';
+        } else {
+          aiCat.textContent = 'Menunggu teks';
+          aiPrio.textContent = 'Belum dinilai';
+        }
+      }
+
+      textarea.addEventListener('input', updateAiAndChecklist);
+
+      function selectMode(modeVal) {
+        modeInput.value = modeVal;
+        document.querySelectorAll('.mode-card').forEach(function (card) {
+          var active = card.getAttribute('data-mode') === modeVal;
+          card.classList.toggle('bg-light-secondary-container', active);
+          card.classList.toggle('border-light-primary', active);
+          card.classList.toggle('bg-light-surface-container-low', !active);
+          card.classList.toggle('border-light-outline-variant', !active);
+        });
+        chkMode.textContent = modeVal ? 'check_circle' : 'radio_button_unchecked';
+        chkMode.classList.toggle('text-success', !!modeVal);
+        chkMode.classList.toggle('text-light-outline', !modeVal);
+      }
+
+      document.querySelectorAll('.mode-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          selectMode(card.getAttribute('data-mode'));
+          if (window.Motion && !prefersReduced) {
+            window.Motion.animate(card, { scale: [0.95, 1] }, { duration: 0.2 });
+          }
+        });
+      });
+
+      document.querySelectorAll('.tpl-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          textarea.value = chip.getAttribute('data-tpl');
+          selectMode(chip.getAttribute('data-mode'));
+          updateAiAndChecklist();
+          if (window.Motion && !prefersReduced) {
+            window.Motion.animate(textarea, { scale: [0.99, 1] }, { duration: 0.2 });
+          }
+        });
+      });
+
+      document.getElementById('create-ticket-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var newId = 'TKT-20261208-' + String(Math.floor(1000 + Math.random() * 8999));
+        var banner = document.getElementById('save-banner');
+        document.getElementById('save-banner-text').textContent = 'Tiket ' + newId + ' berhasil disimpan!';
+        banner.classList.remove('hidden');
+        if (window.Motion && !prefersReduced) {
+          window.Motion.animate(banner, { opacity: [0, 1], y: [-8, 0] }, { duration: 0.25 });
+        }
+        document.getElementById('create-ticket-form').reset();
+        selectMode('');
+        updateAiAndChecklist();
+      });
+    })();
+  </script>
+
+
+</body></html>

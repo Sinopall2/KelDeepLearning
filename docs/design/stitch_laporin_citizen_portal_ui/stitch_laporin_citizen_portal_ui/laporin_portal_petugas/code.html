@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>laporIN! — Portal Petugas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sunbeam-soft': '#FFF1B9',
+        'on-sunbeam-soft': '#393000',
+        'sky-tint': '#E7F2FF',
+        'on-sky-tint': '#003352',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#00507D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0369A1',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#6D5E00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FCDF46',
+        'light-on-secondary-container': '#393000',
+        'light-tertiary': '#733F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBBE',
+        'light-on-tertiary-container': '#4C2700',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4FAFF',
+        'light-on-background': '#161C20',
+        'light-surface': '#F4FAFF',
+        'light-surface-dim': '#D5DBE0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EEF4F9',
+        'light-surface-container': '#E7F2FF',
+        'light-surface-container-high': '#DCE8F5',
+        'light-surface-container-highest': '#D1E0EE',
+        'light-on-surface': '#161C20',
+        'light-surface-variant': '#DCE3ED',
+        'light-on-surface-variant': '#40474F',
+        'light-outline': '#707881',
+        'light-outline-variant': '#C0C7D1',
+        'light-inverse-surface': '#161C20',
+        'light-inverse-on-surface': '#EBF1F6',
+        'light-inverse-primary': '#94CCFF',
+        'dark-primary': '#94CCFF',
+        'dark-on-primary': '#003352',
+        'dark-primary-container': '#0369A1',
+        'dark-on-primary-container': '#CBE4FF',
+        'dark-secondary': '#E2C62D',
+        'dark-on-secondary': '#393000',
+        'dark-secondary-container': '#524600',
+        'dark-on-secondary-container': '#FFF1B9',
+        'dark-tertiary': '#FFB878',
+        'dark-on-tertiary': '#4C2700',
+        'dark-tertiary-container': '#6C3A00',
+        'dark-on-tertiary-container': '#FFDBBE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0E1418',
+        'dark-on-background': '#DDE3E8',
+        'dark-surface': '#0E1418',
+        'dark-surface-dim': '#0E1418',
+        'dark-surface-bright': '#343A3E',
+        'dark-surface-container-lowest': '#090F12',
+        'dark-surface-container-low': '#161C20',
+        'dark-surface-container': '#1A2024',
+        'dark-surface-container-high': '#242B2F',
+        'dark-surface-container-highest': '#2F363A',
+        'dark-on-surface': '#DDE3E8',
+        'dark-surface-variant': '#40474F',
+        'dark-on-surface-variant': '#C0C7D1',
+        'dark-outline': '#8A919A',
+        'dark-outline-variant': '#40474F',
+        'dark-inverse-surface': '#DDE3E8',
+        'dark-inverse-on-surface': '#2B3135',
+        'dark-inverse-primary': '#006399',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '380ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .bg-transit-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 80, 125, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 80, 125, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Editorial / Transit Hero Panel -->
+    <aside class="bg-sky-tint bg-transit-grid border-b lg:border-b-0 lg:border-r border-light-outline-variant p-8 lg:p-12 flex flex-col justify-between gap-gutter-xl">
+      <!-- Brand Mark -->
+      <div class="flex items-center justify-between gap-gutter-md">
+        <a href="../portal-warga/PortalWarga.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+          <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">campaign</span>
+          </div>
+          <div>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface block leading-none">laporIN!</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posko Transportasi</span>
+          </div>
+        </a>
+
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-on-sky-tint">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Posko transportasi</span>
+        </span>
+      </div>
+
+      <!-- Hero Copy & Transit Flow -->
+      <div class="my-auto py-8 flex flex-col items-start gap-gutter-lg max-w-lg hero-enter">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Suara warga, respons lebih cepat</span>
+        </span>
+
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
+          Laporan masuk. Solusi bergerak.
+        </h1>
+
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+          Kelola keluhan transportasi dalam satu posko yang jelas, ramah, dan terbantu AI.
+        </p>
+
+        <!-- Moving Transit Flow Strip -->
+        <div class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Alur tindak lanjut tiket</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">SLA &lt; 24 jam</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="flow-step inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-tint text-on-sky-tint">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">BARU</span>
+            </span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            <span class="flow-step inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">sync</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">DIPROSES</span>
+            </span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            <span class="flow-step inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">SELESAI</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Meta Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-4 border-t border-light-outline-variant">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-light-secondary-container text-light-on-secondary-container">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_bus</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">BARU → DIPROSES → SELESAI</span>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">POSKO OPERASIONAL • V2.4</span>
+      </div>
+    </aside>
+
+    <!-- Right Sign-In Panel -->
+    <main class="bg-light-surface p-6 sm:p-10 lg:p-14 flex items-center justify-center">
+      <div class="w-full max-w-md flex flex-col gap-gutter-lg form-enter">
+
+        <header class="flex flex-col gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-primary">Portal Petugas</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Selamat datang!</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Masuk untuk mengelola laporan warga dan menentukan tindak lanjut.
+          </p>
+        </header>
+
+        <form id="login-form" action="../dashboard-admin/DashboardAdmin.html" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col gap-gutter-md">
+          <!-- Email -->
+          <label class="flex flex-col gap-1.5 w-full">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Email</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+              <input id="login-email" type="email" value="admin@demo.local" placeholder="admin@demo.local" required class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low pl-10 pr-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </label>
+
+          <!-- Password -->
+          <label class="flex flex-col gap-1.5 w-full">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="login-password" type="password" value="demo1234" placeholder="Masukkan kata sandi" required class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low pl-10 pr-10 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <button id="toggle-password" type="button" aria-label="Tampilkan kata sandi" class="absolute right-2.5 text-light-on-surface-variant hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm p-1">
+                <span id="toggle-password-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- Primary Action -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-transform duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Masuk</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-error text-pretty">
+            Tidak ada registrasi publik. Hubungi admin bila akun belum tersedia.
+          </p>
+        </form>
+
+        <!-- Demo Accounts Card -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Akun demo</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Klik untuk isi otomatis</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-demo-email="admin@demo.local" class="demo-chip text-left px-3 py-2.5 rounded-md bg-sky-tint text-on-sky-tint border border-light-outline-variant hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm block">Admin</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm block truncate">admin@demo.local</span>
+            </button>
+            <button type="button" data-demo-email="petugas@demo.local" class="demo-chip text-left px-3 py-2.5 rounded-md bg-sunbeam-soft text-on-sunbeam-soft border border-light-outline-variant hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm block">Petugas</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm block truncate">petugas@demo.local</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Back to Citizen Portal -->
+        <div class="flex items-center justify-start">
+          <a href="../portal-warga/PortalWarga.html" class="inline-flex items-center gap-gutter-sm px-4 py-2.5 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-sky-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Kembali ke portal warga</span>
+          </a>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Libraries: Lenis, GSAP, Motion -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@11.11.17/dist/motion.js"></script>
+
+  <script>
+    (function () {
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (window.Lenis && !prefersReduced) {
+        var lenis = new window.Lenis({ duration: 1.05 });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+      }
+
+      if (window.gsap && !prefersReduced) {
+        window.gsap.from('.hero-enter > *', { y: 12, duration: 0.38, stagger: 0.06, ease: 'power2.out', clearProps: 'transform' });
+        window.gsap.from('.form-enter > *', { y: 12, duration: 0.38, stagger: 0.05, delay: 0.08, ease: 'power2.out', clearProps: 'transform' });
+        window.gsap.to('.flow-step', { y: -2, duration: 1.4, stagger: 0.25, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      }
+
+      var passInput = document.getElementById('login-password');
+      var toggleBtn = document.getElementById('toggle-password');
+      var toggleIcon = document.getElementById('toggle-password-icon');
+      toggleBtn.addEventListener('click', function () {
+        var isHidden = passInput.type === 'password';
+        passInput.type = isHidden ? 'text' : 'password';
+        toggleIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+        toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+      });
+
+      var emailInput = document.getElementById('login-email');
+      document.querySelectorAll('.demo-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          emailInput.value = chip.getAttribute('data-demo-email');
+          passInput.value = 'demo1234';
+          if (window.Motion && !prefersReduced) {
+            window.Motion.animate(chip, { scale: [0.97, 1] }, { duration: 0.22 });
+          }
+          emailInput.focus();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

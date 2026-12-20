@@ -1,0 +1,800 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>laporIN! — Portal Pengaduan Warga Transportasi Publik</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sunbeam-soft': '#FFF1B9',
+        'on-sunbeam-soft': '#393000',
+        'sky-tint': '#E7F2FF',
+        'on-sky-tint': '#003352',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#00507D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0369A1',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#6D5E00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FCDF46',
+        'light-on-secondary-container': '#393000',
+        'light-tertiary': '#733F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBBE',
+        'light-on-tertiary-container': '#4C2700',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4FAFF',
+        'light-on-background': '#161C20',
+        'light-surface': '#F4FAFF',
+        'light-surface-dim': '#D5DBE0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EEF4F9',
+        'light-surface-container': '#E7F2FF',
+        'light-surface-container-high': '#DCE8F5',
+        'light-surface-container-highest': '#D1E0EE',
+        'light-on-surface': '#161C20',
+        'light-surface-variant': '#DCE3ED',
+        'light-on-surface-variant': '#40474F',
+        'light-outline': '#707881',
+        'light-outline-variant': '#C0C7D1',
+        'light-inverse-surface': '#161C20',
+        'light-inverse-on-surface': '#EBF1F6',
+        'light-inverse-primary': '#94CCFF',
+        'dark-primary': '#94CCFF',
+        'dark-on-primary': '#003352',
+        'dark-primary-container': '#0369A1',
+        'dark-on-primary-container': '#CBE4FF',
+        'dark-secondary': '#E2C62D',
+        'dark-on-secondary': '#393000',
+        'dark-secondary-container': '#524600',
+        'dark-on-secondary-container': '#FFF1B9',
+        'dark-tertiary': '#FFB878',
+        'dark-on-tertiary': '#4C2700',
+        'dark-tertiary-container': '#6C3A00',
+        'dark-on-tertiary-container': '#FFDBBE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0E1418',
+        'dark-on-background': '#DDE3E8',
+        'dark-surface': '#0E1418',
+        'dark-surface-dim': '#0E1418',
+        'dark-surface-bright': '#343A3E',
+        'dark-surface-container-lowest': '#090F12',
+        'dark-surface-container-low': '#161C20',
+        'dark-surface-container': '#1A2024',
+        'dark-surface-container-high': '#242B2F',
+        'dark-surface-container-highest': '#2F363A',
+        'dark-on-surface': '#DDE3E8',
+        'dark-surface-variant': '#40474F',
+        'dark-on-surface-variant': '#C0C7D1',
+        'dark-outline': '#8A919A',
+        'dark-outline-variant': '#40474F',
+        'dark-inverse-surface': '#DDE3E8',
+        'dark-inverse-on-surface': '#2B3135',
+        'dark-inverse-primary': '#006399',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '380ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="#beranda" class="flex items-center gap-gutter-sm group">
+          <div class="w-10 h-10 rounded-md bg-light-secondary-container border border-light-outline-variant flex items-center justify-center text-light-on-secondary-container">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">campaign</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-primary leading-none">laporIN!</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posko Transportasi Warga</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navigasi Portal" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#lapor-cepat" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change">Buat laporan</a>
+          <a href="#pantauan-rute" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Rute &amp; armada</a>
+          <a href="#keluhan-terbaru" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Laporan terbaru</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#report-location" data-component-id="button-nav-pill" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded-md bg-sunbeam-soft text-on-sunbeam-soft border border-light-outline-variant hover:bg-light-secondary-container transition-transform duration-state-change ease-state-change active:scale-[0.98]">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_square</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Lapor sekarang</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="beranda" class="flex-1">
+      <!-- Hero & Quick Report Split -->
+      <section id="lapor-cepat" class="max-w-[1280px] mx-auto px-page-margin py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <!-- Left Column: Civic Value Prop + Live Tracker -->
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg hero-stagger">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-3 py-1.5 rounded-full bg-sky-tint border border-light-outline-variant">
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Posko Aktif" class="inline-block w-2.5 h-2.5 rounded-full bg-success"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-sky-tint tabular-nums">Posko aktif • Rata-rata selesai 11 jam 8 menit</span>
+            </div>
+
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+              Suarakan kendala transportasi publik, pantau tuntasnya.
+            </h1>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+              Bus terlambat, eskalator stasiun mati, atau layanan petugas bermasalah? Kirim laporan langsung ke posko operasional dalam 30 detik dan lacak penanganannya secara terbuka.
+            </p>
+
+            <!-- Ticket Tracker Card -->
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lacak status tiket Anda</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sunbeam-soft text-on-sunbeam-soft">Real-time WIB</span>
+              </div>
+
+              <form id="track-form" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-gutter-sm">
+                <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 flex-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Kode tiket laporan</span>
+                  <div class="relative flex items-center">
+                    <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                    <input id="track-input" type="search" value="TKT-20261206-0022" placeholder="Contoh: TKT-20261206-0022" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low pl-10 pr-3.5 py-2.5 font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-tint focus:outline-none">
+                  </div>
+                </label>
+                <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-5 py-2.5 rounded-md bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant hover:bg-sunbeam-soft active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Lacak tiket</span>
+                </button>
+              </form>
+
+              <div id="track-result" class="bg-sky-tint rounded-md p-gutter-md flex flex-col gap-gutter-sm border border-light-outline-variant">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span id="track-code" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TKT-20261206-0022</span>
+                  <span id="track-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">Selesai</span>
+                </div>
+                <p id="track-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
+                  Bus terlambat lebih dari satu jam tanpa penjelasan.
+                </p>
+                <span id="track-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                  Ketepatan Waktu • Prioritas High • 06 Des, 15:14 WIB
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Inline Quick Report Form -->
+          <div class="lg:col-span-6 hero-stagger">
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-sm">
+              <div class="flex items-center justify-between gap-gutter-sm mb-gutter-lg">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Buat laporan keluhan</h2>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Langsung masuk ke antrean triase posko transportasi.</p>
+                </div>
+                <div class="w-11 h-11 rounded-md bg-sky-tint flex items-center justify-center text-light-primary">
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">edit_document</span>
+                </div>
+              </div>
+
+              <form id="report-form" class="flex flex-col gap-gutter-md">
+                <div class="flex flex-col gap-1.5">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Pilih kategori keluhan</span>
+                  <div id="category-chips" class="flex flex-wrap gap-gutter-sm">
+                    <button type="button" data-cat="Ketepatan Waktu" class="cat-chip active px-3 py-1.5 rounded-full border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change">Ketepatan Waktu</button>
+                    <button type="button" data-cat="Fasilitas" class="cat-chip px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-sky-tint transition-colors duration-state-change">Fasilitas</button>
+                    <button type="button" data-cat="Kenyamanan" class="cat-chip px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-sky-tint transition-colors duration-state-change">Kenyamanan</button>
+                    <button type="button" data-cat="Pelayanan Petugas" class="cat-chip px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-sky-tint transition-colors duration-state-change">Pelayanan Petugas</button>
+                    <button type="button" data-cat="Keamanan" class="cat-chip px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-sky-tint transition-colors duration-state-change">Keamanan</button>
+                  </div>
+                </div>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Lokasi, rute, atau nomor kendaraan</span>
+                  <input id="report-location" type="text" required placeholder="Contoh: Eskalator Stasiun Manggarai / Koridor 1" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-tint focus:outline-none">
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Ceritakan kronologi singkat</span>
+                  <textarea id="report-desc" rows="3" required placeholder="Jelaskan kendala yang dialami agar petugas dapat segera menindaklanjuti..." class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-tint focus:outline-none"></textarea>
+                </label>
+
+                <div class="grid grid-cols-2 gap-gutter-md">
+                  <label class="flex flex-col gap-1.5">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Moda transportasi</span>
+                    <select id="report-mode" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-sky-tint focus:outline-none">
+                      <option value="Bus Kota">Bus Kota / BRT</option>
+                      <option value="Kereta / KRL">Kereta / KRL</option>
+                      <option value="Angkot">Angkot / Mikrotrans</option>
+                      <option value="Fasilitas Stasiun">Halte &amp; Stasiun</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1.5">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Tingkat urgensi</span>
+                    <select id="report-priority" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-sky-tint focus:outline-none">
+                      <option value="High">High (Mendesak)</option>
+                      <option value="Medium">Medium (Perlu Perhatian)</option>
+                      <option value="Low">Low (Saran / Umum)</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Kode tiket dibuat otomatis</span>
+                  <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-transform duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Kirim laporan</span>
+                  </button>
+                </div>
+              </form>
+
+              <div id="submit-toast" class="hidden mt-gutter-md p-gutter-md rounded-md bg-success-container text-on-success-container flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                  <span id="toast-msg" data-design-text-token="label-lg" class="font-label text-label-lg">Laporan terkirim!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pantauan Rute & Pergerakan Transportasi Langsung -->
+      <section id="pantauan-rute" class="max-w-[1280px] mx-auto px-page-margin pb-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md mb-gutter-lg">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Peta rute &amp; pergerakan transportasi</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Pantau pergerakan armada di jalur utama secara langsung dan pilih rute untuk melihat kendala terkait.</p>
+          </div>
+
+          <div id="route-filters" class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" data-route="all" class="route-btn active px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change">Semua Rute</button>
+            <button type="button" data-route="bus" class="route-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-sky-tint transition-colors duration-state-change">Koridor 1 • Bus</button>
+            <button type="button" data-route="krl" class="route-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-sky-tint transition-colors duration-state-change">KRL Commuter</button>
+            <button type="button" data-route="angkot" class="route-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-sky-tint transition-colors duration-state-change">Mikrotrans</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Animated SVG Transit Map -->
+          <div class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md reveal-card">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Pergerakan langsung" class="inline-block w-2.5 h-2.5 rounded-full bg-success"></span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Simulasi jalur aktif WIB</span>
+              </div>
+              <span id="active-route-pill" data-design-text-token="label-sm" class="font-label text-label-sm px-3 py-1 rounded-full bg-sunbeam-soft text-on-sunbeam-soft">3 Jalur Beroperasi</span>
+            </div>
+
+            <div class="bg-light-surface-container rounded-md p-gutter-md border border-light-outline-variant overflow-hidden">
+              <svg viewBox="0 0 820 290" class="w-full h-auto" role="img" aria-label="Peta animasi rute bus, KRL, dan mikrotrans laporIN!">
+                <!-- Subtle Map Grid -->
+                <line x1="0" y1="75" x2="820" y2="75" stroke="#DCE8F5" stroke-width="1"></line>
+                <line x1="0" y1="150" x2="820" y2="150" stroke="#DCE8F5" stroke-width="1"></line>
+                <line x1="0" y1="225" x2="820" y2="225" stroke="#DCE8F5" stroke-width="1"></line>
+                <line x1="200" y1="0" x2="200" y2="290" stroke="#DCE8F5" stroke-width="1"></line>
+                <line x1="410" y1="0" x2="410" y2="290" stroke="#DCE8F5" stroke-width="1"></line>
+                <line x1="620" y1="0" x2="620" y2="290" stroke="#DCE8F5" stroke-width="1"></line>
+
+                <!-- Route 1: Koridor 1 Bus (Primary Blue) -->
+                <g class="route-track" data-route="bus">
+                  <path d="M 60 75 L 260 75 L 410 150 L 760 150" fill="none" stroke="#CDE5FF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path id="path-bus" class="animated-track" d="M 60 75 L 260 75 L 410 150 L 760 150" fill="none" stroke="#00507D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"></path>
+                </g>
+
+                <!-- Route 2: KRL Commuter (Soft Bright Yellow / Gold) -->
+                <g class="route-track" data-route="krl">
+                  <path d="M 80 230 L 290 230 L 410 150 L 620 70 L 760 70" fill="none" stroke="#FFF1B9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path id="path-krl" class="animated-track" d="M 80 230 L 290 230 L 410 150 L 620 70 L 760 70" fill="none" stroke="#C4AB01" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 8"></path>
+                </g>
+
+                <!-- Route 3: Mikrotrans (Teal/Green) -->
+                <g class="route-track" data-route="angkot">
+                  <path d="M 260 75 L 290 230 L 580 230 L 740 230" fill="none" stroke="#DCFCE7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path id="path-angkot" class="animated-track" d="M 260 75 L 290 230 L 580 230 L 740 230" fill="none" stroke="#15803D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"></path>
+                </g>
+
+                <!-- Stations / Halte Nodes -->
+                <g class="station-node cursor-pointer" data-filter="Ketepatan Waktu" data-station="Halte Harmoni • Bus terlambat 12 menit">
+                  <circle cx="260" cy="75" r="12" fill="#FFFFFF" stroke="#00507D" stroke-width="4"></circle>
+                  <text x="260" y="52" text-anchor="middle" fill="#161C20" font-family="Instrument Sans" font-size="12" font-weight="700">Halte Harmoni</text>
+                </g>
+
+                <g class="station-node cursor-pointer" data-filter="Fasilitas" data-station="Stasiun Manggarai • Eskalator utara diperiksa">
+                  <circle cx="410" cy="150" r="16" fill="#FCDF46" stroke="#00507D" stroke-width="4"></circle>
+                  <text x="410" y="184" text-anchor="middle" fill="#161C20" font-family="Instrument Sans" font-size="12" font-weight="700">St. Manggarai</text>
+                </g>
+
+                <g class="station-node cursor-pointer" data-filter="Kenyamanan" data-station="Terminal Senen • Angkot padat penumpang">
+                  <circle cx="580" cy="230" r="12" fill="#FFFFFF" stroke="#15803D" stroke-width="4"></circle>
+                  <text x="580" y="260" text-anchor="middle" fill="#161C20" font-family="Instrument Sans" font-size="12" font-weight="700">Terminal Senen</text>
+                </g>
+
+                <g class="station-node cursor-pointer" data-filter="Pelayanan Petugas" data-station="Stasiun Kota • Layanan loket aktif">
+                  <circle cx="620" cy="70" r="12" fill="#FFFFFF" stroke="#C4AB01" stroke-width="4"></circle>
+                  <text x="620" y="48" text-anchor="middle" fill="#161C20" font-family="Instrument Sans" font-size="12" font-weight="700">St. Jakarta Kota</text>
+                </g>
+
+                <!-- Moving Vehicle 1: Bus -->
+                <g id="vehicle-bus" style="transform-box: fill-box; transform-origin: center;">
+                  <rect x="-26" y="-13" width="52" height="26" rx="13" fill="#00507D" stroke="#FFFFFF" stroke-width="2"></rect>
+                  <text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-family="Spline Sans Mono" font-size="10" font-weight="600">BUS-01</text>
+                </g>
+
+                <!-- Moving Vehicle 2: KRL -->
+                <g id="vehicle-krl" style="transform-box: fill-box; transform-origin: center;">
+                  <rect x="-26" y="-13" width="52" height="26" rx="13" fill="#FCDF46" stroke="#393000" stroke-width="2"></rect>
+                  <text x="0" y="4" text-anchor="middle" fill="#393000" font-family="Spline Sans Mono" font-size="10" font-weight="700">KRL-04</text>
+                </g>
+
+                <!-- Moving Vehicle 3: Mikrotrans -->
+                <g id="vehicle-angkot" style="transform-box: fill-box; transform-origin: center;">
+                  <rect x="-26" y="-13" width="52" height="26" rx="13" fill="#15803D" stroke="#FFFFFF" stroke-width="2"></rect>
+                  <text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-family="Spline Sans Mono" font-size="10" font-weight="600">JAK-14</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-1">
+              <span id="station-info" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Klik titik halte atau stasiun pada peta untuk menyaring laporan warga.</span>
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface"><span class="w-3 h-3 rounded-full bg-light-primary"></span>Bus BRT</span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface"><span class="w-3 h-3 rounded-full bg-light-secondary-container border border-light-outline-variant"></span>KRL</span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface"><span class="w-3 h-3 rounded-full bg-success"></span>Mikrotrans</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Route Status Cards -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-md reveal-card">
+            <article data-route-card="bus" class="route-status-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs cursor-pointer hover:border-light-primary transition-colors duration-state-change">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Koridor 1 • Blok M – Kota</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sunbeam-soft text-on-sunbeam-soft">Terlambat</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Estimasi headway 18 menit di sekitar Halte Harmoni.</p>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary pt-1">Armada aktif: BUS-01</span>
+            </article>
+
+            <article data-route-card="krl" class="route-status-card bg-sky-tint border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs cursor-pointer hover:border-light-primary transition-colors duration-state-change">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-sky-tint">KRL Bogor – Jakarta Kota</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">Lancar</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Perjalanan normal; eskalator St. Manggarai sedang dicek.</p>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary pt-1">Rangkaian aktif: KRL-04</span>
+            </article>
+
+            <article data-route-card="angkot" class="route-status-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs cursor-pointer hover:border-light-primary transition-colors duration-state-change">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Mikrotrans JAK-14 • Senen</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">Padat</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Antrean penumpang tinggi di jalur Terminal Senen.</p>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary pt-1">Unit aktif: JAK-14</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Citizen Reports Feed -->
+      <section id="keluhan-terbaru" class="max-w-[1280px] mx-auto px-page-margin pb-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md mb-gutter-lg">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Laporan warga terbaru</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Transparansi antrean keluhan prioritas tinggi yang sedang ditangani petugas.</p>
+          </div>
+
+          <div id="feed-filters" class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" data-filter="Semua" class="filter-btn active px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Semua</button>
+            <button type="button" data-filter="Ketepatan Waktu" class="filter-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-sky-tint">Ketepatan Waktu</button>
+            <button type="button" data-filter="Fasilitas" class="filter-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-sky-tint">Fasilitas</button>
+            <button type="button" data-filter="Kenyamanan" class="filter-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-sky-tint">Kenyamanan</button>
+            <button type="button" data-filter="Pelayanan Petugas" class="filter-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-sky-tint">Pelayanan Petugas</button>
+          </div>
+        </div>
+
+        <div id="reports-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Rendered cards -->
+          <article data-category="Ketepatan Waktu" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TKT-20261206-0022</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">Selesai</span>
+              </header>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface">Bus terlambat lebih dari satu jam tanpa penjelasan.</p>
+            </div>
+            <footer class="flex items-center justify-between pt-3 border-t border-light-surface-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sky-tint text-on-sky-tint">Ketepatan Waktu</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">High</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">06 Des, 15:14</span>
+            </footer>
+          </article>
+
+          <article data-category="Fasilitas" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TKT-20261206-0019</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sunbeam-soft text-on-sunbeam-soft">Diproses</span>
+              </header>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface">Eskalator menuju lantai keberangkatan berhenti mendadak.</p>
+            </div>
+            <footer class="flex items-center justify-between pt-3 border-t border-light-surface-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sky-tint text-on-sky-tint">Fasilitas</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">High</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">06 Des, 14:14</span>
+            </footer>
+          </article>
+
+          <article data-category="Ketepatan Waktu" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TKT-20261206-0023</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sunbeam-soft text-on-sunbeam-soft">Diproses</span>
+              </header>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface">Jadwal keberangkatan kereta berubah mendadak dan pengumuman terlambat.</p>
+            </div>
+            <footer class="flex items-center justify-between pt-3 border-t border-light-surface-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sky-tint text-on-sky-tint">Ketepatan Waktu</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">High</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">06 Des, 14:14</span>
+            </footer>
+          </article>
+
+          <article data-category="Kenyamanan" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TKT-20261205-0020</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sunbeam-soft text-on-sunbeam-soft">Diproses</span>
+              </header>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface">Ventilasi di dalam angkot sangat buruk dan penumpang sesak.</p>
+            </div>
+            <footer class="flex items-center justify-between pt-3 border-t border-light-surface-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sky-tint text-on-sky-tint">Kenyamanan</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">High</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">05 Des, 17:14</span>
+            </footer>
+          </article>
+
+          <article data-category="Pelayanan Petugas" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TKT-20261205-0037</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sunbeam-soft text-on-sunbeam-soft">Diproses</span>
+              </header>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface">Petugas loket menolak membantu penumpang difabel.</p>
+            </div>
+            <footer class="flex items-center justify-between pt-3 border-t border-light-surface-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sky-tint text-on-sky-tint">Pelayanan Petugas</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">High</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">05 Des, 16:14</span>
+            </footer>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-light-surface-container border-t border-light-outline-variant py-gutter-lg">
+      <div class="max-w-[1280px] mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">laporIN! — Layanan Terpadu Keluhan Transportasi Publik</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Zona Waktu WIB • Posko 24 Jam</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Libraries: Lenis, GSAP, Motion -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@11.11.17/dist/motion.js"></script>
+
+  <script>
+    (function () {
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Lenis Smooth Scroll
+      if (window.Lenis && !prefersReduced) {
+        var lenis = new window.Lenis({ duration: 1.1, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); } });
+        if (window.gsap && window.ScrollTrigger) {
+          window.gsap.registerPlugin(window.ScrollTrigger);
+          lenis.on('scroll', window.ScrollTrigger.update);
+          window.gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+          window.gsap.ticker.lagSmoothing(0);
+        } else {
+          function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+          requestAnimationFrame(raf);
+        }
+      }
+
+      // 2. GSAP Stagger & Counter Animations
+      if (window.gsap && !prefersReduced) {
+        window.gsap.from('.hero-stagger', { y: 20, opacity: 0, duration: 0.55, stagger: 0.1, ease: 'power3.out', clearProps: 'transform,opacity' });
+        window.gsap.from('.reveal-card', {
+          y: 16, opacity: 0, duration: 0.5, delay: 0.2, stagger: 0.1, ease: 'power2.out', clearProps: 'transform,opacity'
+        });
+      }
+
+      // 3. Interactive Category Chips (Form)
+      var selectedCategory = 'Ketepatan Waktu';
+      document.querySelectorAll('.cat-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedCategory = btn.getAttribute('data-cat');
+          document.querySelectorAll('.cat-chip').forEach(function (c) {
+            c.classList.remove('bg-light-primary', 'text-light-on-primary', 'border-light-primary');
+            c.classList.add('bg-light-surface-container-low', 'text-light-on-surface', 'border-light-outline-variant');
+          });
+          btn.classList.remove('bg-light-surface-container-low', 'text-light-on-surface', 'border-light-outline-variant');
+          btn.classList.add('bg-light-primary', 'text-light-on-primary', 'border-light-primary');
+          if (window.Motion && !prefersReduced) {
+            window.Motion.animate(btn, { scale: [0.94, 1] }, { duration: 0.2 });
+          }
+        });
+      });
+
+      // 4. Ticket Tracker Lookup
+      var ticketDb = {
+        'TKT-20261206-0022': { status: 'Selesai', desc: 'Bus terlambat lebih dari satu jam tanpa penjelasan.', meta: 'Ketepatan Waktu • Prioritas High • 06 Des, 15:14 WIB' },
+        'TKT-20261206-0019': { status: 'Diproses', desc: 'Eskalator menuju lantai keberangkatan berhenti mendadak.', meta: 'Fasilitas • Prioritas High • 06 Des, 14:14 WIB' },
+        'TKT-20261206-0023': { status: 'Diproses', desc: 'Jadwal keberangkatan kereta berubah mendadak dan pengumuman terlambat.', meta: 'Ketepatan Waktu • Prioritas High • 06 Des, 14:14 WIB' },
+        'TKT-20261205-0020': { status: 'Diproses', desc: 'Ventilasi di dalam angkot sangat buruk dan penumpang sesak.', meta: 'Kenyamanan • Prioritas High • 05 Des, 17:14 WIB' },
+        'TKT-20261205-0037': { status: 'Diproses', desc: 'Petugas loket menolak membantu penumpang difabel.', meta: 'Pelayanan Petugas • Prioritas High • 05 Des, 16:14 WIB' }
+      };
+
+      document.getElementById('track-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var code = document.getElementById('track-input').value.trim().toUpperCase();
+        var data = ticketDb[code];
+        var box = document.getElementById('track-result');
+        if (data) {
+          document.getElementById('track-code').textContent = code;
+          document.getElementById('track-badge').textContent = data.status;
+          document.getElementById('track-desc').textContent = data.desc;
+          document.getElementById('track-meta').textContent = data.meta;
+        } else {
+          document.getElementById('track-code').textContent = code || 'TIDAK DITEMUKAN';
+          document.getElementById('track-badge').textContent = 'Belum Terdaftar';
+          document.getElementById('track-desc').textContent = 'Periksa kembali kode tiket Anda (contoh: TKT-20261206-0019).';
+          document.getElementById('track-meta').textContent = 'Posko Transportasi laporIN!';
+        }
+        if (window.Motion && !prefersReduced) {
+          window.Motion.animate(box, { opacity: [0.5, 1], y: [6, 0] }, { duration: 0.25 });
+        }
+      });
+
+      // 5. Submit New Citizen Report (adds to Laporan Terbaru)
+      document.getElementById('report-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var loc = document.getElementById('report-location').value.trim();
+        var desc = document.getElementById('report-desc').value.trim();
+        var prio = document.getElementById('report-priority').value;
+        var newId = 'TKT-20261208-' + String(Math.floor(1000 + Math.random() * 8999));
+        var fullText = loc + ' — ' + desc;
+
+        ticketDb[newId] = { status: 'Baru', desc: fullText, meta: selectedCategory + ' • Prioritas ' + prio + ' • Baru saja' };
+
+        var grid = document.getElementById('reports-grid');
+        var card = document.createElement('article');
+        card.setAttribute('data-category', selectedCategory);
+        card.setAttribute('data-component-id', 'card-action');
+        card.setAttribute('data-component-type', 'card');
+        card.setAttribute('data-component-variant', 'action');
+        card.className = 'report-card bg-light-surface-container-lowest border border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md';
+        card.innerHTML =
+          '<div class="flex flex-col gap-gutter-sm">' +
+            '<header class="flex items-center justify-between gap-gutter-sm">' +
+              '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">' + newId + '</span>' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sunbeam-soft text-on-sunbeam-soft">Baru</span>' +
+            '</header>' +
+            '<p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface"></p>' +
+          '</div>' +
+          '<footer class="flex items-center justify-between pt-3 border-t border-light-surface-variant">' +
+            '<div class="flex items-center gap-gutter-xs">' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-sky-tint text-on-sky-tint">' + selectedCategory + '</span>' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">' + prio + '</span>' +
+            '</div>' +
+            '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">Baru saja</span>' +
+          '</footer>';
+        card.querySelector('p').textContent = fullText;
+        grid.prepend(card);
+
+        if (window.Motion && !prefersReduced) {
+          window.Motion.animate(card, { opacity: [0, 1], y: [-12, 0] }, { duration: 0.35 });
+        }
+
+        document.getElementById('toast-msg').textContent = 'Laporan ' + newId + ' berhasil dikirim!';
+        document.getElementById('submit-toast').classList.remove('hidden');
+        document.getElementById('report-form').reset();
+      });
+
+      // 6. GSAP Moving Transit Vehicles & Animated Route Flow
+      if (window.gsap) {
+        if (!prefersReduced) {
+          // Animated dashed flow along routes
+          window.gsap.to('.animated-track', {
+            strokeDashoffset: -36,
+            duration: 1.4,
+            repeat: -1,
+            ease: 'none'
+          });
+
+          // Bus moving along Koridor 1: (60,75) -> (260,75) -> (410,150) -> (760,150)
+          var busTl = window.gsap.timeline({ repeat: -1, yoyo: true });
+          busTl.set('#vehicle-bus', { x: 80, y: 75 })
+            .to('#vehicle-bus', { x: 260, y: 75, duration: 2.2, ease: 'sine.inOut' })
+            .to('#vehicle-bus', { x: 410, y: 150, duration: 2.0, ease: 'sine.inOut' })
+            .to('#vehicle-bus', { x: 730, y: 150, duration: 3.0, ease: 'sine.inOut' });
+
+          // KRL moving along Bogor-Kota: (80,230) -> (290,230) -> (410,150) -> (620,70) -> (760,70)
+          var krlTl = window.gsap.timeline({ repeat: -1, yoyo: true });
+          krlTl.set('#vehicle-krl', { x: 100, y: 230 })
+            .to('#vehicle-krl', { x: 290, y: 230, duration: 1.8, ease: 'none' })
+            .to('#vehicle-krl', { x: 410, y: 150, duration: 1.6, ease: 'none' })
+            .to('#vehicle-krl', { x: 620, y: 70, duration: 2.0, ease: 'none' })
+            .to('#vehicle-krl', { x: 740, y: 70, duration: 1.2, ease: 'none' });
+
+          // Mikrotrans moving along Senen: (260,75) -> (290,230) -> (580,230) -> (740,230)
+          var angkotTl = window.gsap.timeline({ repeat: -1, yoyo: true });
+          angkotTl.set('#vehicle-angkot', { x: 268, y: 115 })
+            .to('#vehicle-angkot', { x: 290, y: 230, duration: 1.8, ease: 'sine.inOut' })
+            .to('#vehicle-angkot', { x: 580, y: 230, duration: 2.6, ease: 'sine.inOut' })
+            .to('#vehicle-angkot', { x: 720, y: 230, duration: 1.6, ease: 'sine.inOut' });
+        } else {
+          window.gsap.set('#vehicle-bus', { x: 260, y: 75 });
+          window.gsap.set('#vehicle-krl', { x: 410, y: 150 });
+          window.gsap.set('#vehicle-angkot', { x: 580, y: 230 });
+        }
+      }
+
+      // 7. Interactive Route Highlighting & Station Filtering
+      function selectRoute(routeKey) {
+        document.querySelectorAll('.route-btn').forEach(function (b) {
+          var isMatch = b.getAttribute('data-route') === routeKey;
+          b.classList.toggle('bg-light-primary', isMatch);
+          b.classList.toggle('text-light-on-primary', isMatch);
+          b.classList.toggle('bg-light-surface-container-lowest', !isMatch);
+          b.classList.toggle('text-light-on-surface', !isMatch);
+        });
+        document.querySelectorAll('.route-track').forEach(function (track) {
+          var match = routeKey === 'all' || track.getAttribute('data-route') === routeKey;
+          track.style.opacity = match ? '1' : '0.25';
+        });
+        document.querySelectorAll('.route-status-card').forEach(function (card) {
+          var match = routeKey === 'all' || card.getAttribute('data-route-card') === routeKey;
+          card.style.opacity = match ? '1' : '0.55';
+        });
+        var pill = document.getElementById('active-route-pill');
+        var labels = { all: '3 Jalur Beroperasi', bus: 'Koridor 1 • Bus BRT', krl: 'KRL Commuter Line', angkot: 'Mikrotrans JAK-14' };
+        if (pill) pill.textContent = labels[routeKey] || '3 Jalur Beroperasi';
+      }
+
+      document.querySelectorAll('.route-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { selectRoute(btn.getAttribute('data-route')); });
+      });
+      document.querySelectorAll('.route-status-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          selectRoute(card.getAttribute('data-route-card'));
+          if (window.Motion && !prefersReduced) {
+            window.Motion.animate(card, { scale: [0.98, 1] }, { duration: 0.2 });
+          }
+        });
+      });
+
+      // 8. Feed Filtering & Station Node Click
+      function applyFeedFilter(cat) {
+        document.querySelectorAll('.filter-btn').forEach(function (b) {
+          var isMatch = b.getAttribute('data-filter') === cat;
+          b.classList.toggle('bg-light-primary', isMatch);
+          b.classList.toggle('text-light-on-primary', isMatch);
+          b.classList.toggle('bg-light-surface-container-lowest', !isMatch);
+          b.classList.toggle('text-light-on-surface', !isMatch);
+        });
+        document.querySelectorAll('.report-card').forEach(function (card) {
+          var show = cat === 'Semua' || card.getAttribute('data-category') === cat;
+          card.style.display = show ? 'flex' : 'none';
+        });
+      }
+
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyFeedFilter(btn.getAttribute('data-filter')); });
+      });
+      document.querySelectorAll('.station-node').forEach(function (node) {
+        node.addEventListener('click', function () {
+          var info = node.getAttribute('data-station');
+          var cat = node.getAttribute('data-filter');
+          if (info) document.getElementById('station-info').textContent = info;
+          applyFeedFilter(cat);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
