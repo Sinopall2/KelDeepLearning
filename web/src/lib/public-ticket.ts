@@ -126,3 +126,79 @@ export async function getPublicTicketStatus(
     catatanPublik,
   };
 }
+
+/** Moda yang digambarkan di peta beranda. */
+export const PORTAL_MODA = ["BUS", "KERETA", "ANGKOT"] as const;
+export type PortalModa = (typeof PORTAL_MODA)[number];
+
+export interface PortalLaporanItem {
+  kategori: string | null;
+  prioritas: string | null;
+  moda: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface PortalOverview {
+  /** Rata-rata menit dari dibuat hingga selesai; null bila belum ada tiket selesai. */
+  rataRataSelesaiMenit: number | null;
+  /** Jumlah tiket aktif (BARU/DIPROSES) per moda peta. */
+  aktifPerModa: Record<PortalModa, number>;
+  /**
+   * Laporan terbaru dalam bentuk anonim: tanpa id, kode, teks, nama, kontak,
+   * maupun hasil AI (US-W2/US-W3). Prioritas hanya nilai final dari admin.
+   */
+  terbaru: PortalLaporanItem[];
+}
+
+const PORTAL_FEED_LIMIT = 9;
+
+export async function getPublicPortalOverview(): Promise<PortalOverview> {
+  const [selesai, aktif, terbaru] = await Promise.all([
+    prisma.ticket.findMany({
+      where: { status: "SELESAI", resolvedAt: { not: null } },
+      select: { createdAt: true, resolvedAt: true },
+    }),
+    prisma.ticket.groupBy({
+      by: ["moda"],
+      where: { status: { in: ["BARU", "DIPROSES"] }, moda: { in: [...PORTAL_MODA] } },
+      _count: { _all: true },
+    }),
+    prisma.ticket.findMany({
+      where: { kategoriFinal: { not: null } },
+      orderBy: { createdAt: "desc" },
+      take: PORTAL_FEED_LIMIT,
+      select: {
+        kategoriFinal: true,
+        prioritasFinal: true,
+        moda: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+
+  const durasi = selesai
+    .map((t) => (t.resolvedAt ? (t.resolvedAt.getTime() - t.createdAt.getTime()) / 60_000 : NaN))
+    .filter((menit) => Number.isFinite(menit) && menit >= 0);
+
+  const aktifPerModa: Record<PortalModa, number> = { BUS: 0, KERETA: 0, ANGKOT: 0 };
+  for (const row of aktif) {
+    if (row.moda && (PORTAL_MODA as readonly string[]).includes(row.moda)) {
+      aktifPerModa[row.moda as PortalModa] = row._count._all;
+    }
+  }
+
+  return {
+    rataRataSelesaiMenit:
+      durasi.length > 0 ? durasi.reduce((a, b) => a + b, 0) / durasi.length : null,
+    aktifPerModa,
+    terbaru: terbaru.map((t) => ({
+      kategori: t.kategoriFinal,
+      prioritas: t.prioritasFinal,
+      moda: t.moda,
+      status: t.status,
+      createdAt: t.createdAt.toISOString(),
+    })),
+  };
+}

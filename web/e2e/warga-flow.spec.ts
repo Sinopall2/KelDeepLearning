@@ -28,9 +28,9 @@ test("warga mengirim keluhan tanpa login, cek status, lalu admin menemukan tiket
   // 1. Beranda publik dapat dibuka tanpa sesi.
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Sampaikan keluhan Anda/ }),
+    page.getByRole("heading", { name: /Suarakan kendala transportasi publik/ }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sampaikan Keluhan" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Lapor sekarang" }).first()).toBeVisible();
 
   // 2. Kirim keluhan lewat portal publik.
   await page.goto("/keluhan");
@@ -38,7 +38,7 @@ test("warga mengirim keluhan tanpa login, cek status, lalu admin menemukan tiket
   await fillStable(page.locator("#keluhan-kontak"), "081200000099");
   await selectStable(page.locator("#keluhan-moda"), "BUS");
   await fillStable(page.locator("#keluhan-teks"), teks);
-  await page.getByRole("button", { name: "Kirim keluhan" }).click();
+  await page.getByRole("button", { name: "Kirim laporan" }).click();
 
   await expect(
     page.getByRole("heading", { name: "Keluhan berhasil dikirim" }),

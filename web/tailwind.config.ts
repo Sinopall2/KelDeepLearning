@@ -188,6 +188,10 @@ const config: Config = {
           "0%": { opacity: "0", transform: "translateY(12px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        "dash-flow": {
+          "0%": { strokeDashoffset: "0" },
+          "100%": { strokeDashoffset: "-36" },
+        },
         "pulse-soft": {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.55" },
@@ -198,6 +202,7 @@ const config: Config = {
         "fade-in": "fade-in 140ms cubic-bezier(0.2, 0, 0, 1)",
         "rise-in": "rise-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both",
         "pulse-soft": "pulse-soft 1.8s ease-in-out infinite",
+        "dash-flow": "dash-flow 1.4s linear infinite",
       },
     },
   },

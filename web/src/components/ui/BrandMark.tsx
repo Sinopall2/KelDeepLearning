@@ -20,7 +20,7 @@ export function BrandMark({
       <span className="flex flex-col leading-none">
         <span className="font-display text-headline-sm font-extrabold text-brand-700">laporIN!</span>
         {subtitle ? (
-          <span className="mt-1 text-label-sm text-ink-muted">{subtitle}</span>
+          <span className="mt-1 hidden text-label-sm text-ink-muted min-[400px]:block">{subtitle}</span>
         ) : null}
       </span>
     </span>

@@ -541,13 +541,20 @@ Tanggal: 6 Desember 2026.
   ikon Material Symbols diganti `components/ui/Icon.tsx` (SVG inline, tanpa CDN).
 - **Status**: keputusan implementasi.
 
-### A-34 — Elemen desain Stitch yang tidak diterapkan
+### A-34 — Penyesuaian desain portal warga Stitch
 
-- **Asumsi**: di beranda warga, feed "Laporan warga terbaru", peta rute/armada langsung, dan
-  pilihan "Tingkat urgensi" oleh warga tidak diterapkan. Form lapor inline juga diganti
-  tautan ke `/keluhan`, dan kartu "Lacak status" hanya mengirim `kode` ke `/cek-status`.
-- **Dasar**: isi keluhan tidak boleh tampil di halaman publik; data armada/rute tidak ada di
-  sistem (akan menjadi data karangan); prioritas ditetapkan AI (saran) dan admin, bukan warga;
-  token tidak boleh masuk URL (A-31). Library gerak (GSAP, Lenis, Motion) tidak ditambahkan;
-  animasi masuk memakai keyframe Tailwind dan menghormati `prefers-reduced-motion`.
+- **Asumsi**: beranda mengikuti tata letak Stitch (hero + kartu lacak tiket + form lapor inline,
+  peta rute beranimasi, feed laporan terbaru), dengan penyesuaian berikut:
+  - **Feed "Laporan warga terbaru" dibuat anonim**: hanya kategori final, prioritas final, moda,
+    status, dan waktu. Tanpa kode tiket, teks keluhan, nama, kontak, atau hasil AI (US-W2, US-W3).
+  - **Peta rute adalah ilustrasi** (dilabeli "Simulasi" dan "bukan posisi armada sebenarnya");
+    nama halte dibuat generik. Kartu rute menampilkan jumlah tiket aktif (BARU/DIPROSES) asli
+    per moda BUS, KERETA, ANGKOT.
+  - **Kartu lacak** meminta kode + token dan memanggil `/api/public/status` (aturan A-30/A-31).
+  - **Form lapor**: chip topik hanya mengganti contoh teks dan tidak dikirim (kategori tetap dari
+    AI lalu admin); "Tingkat urgensi" tidak dipakai karena prioritas bukan wewenang warga;
+    kolom lokasi opsional digabung ke teks keluhan sebagai `Lokasi: ...`.
+- **Gerak**: tanpa GSAP/Lenis/Motion (CDN). Kendaraan bergerak dengan SVG `animateMotion`,
+  aliran jalur dengan keyframe `dash-flow`, kartu muncul via IntersectionObserver. Semua
+  dimatikan bila `prefers-reduced-motion`.
 - **Status**: keputusan implementasi.
