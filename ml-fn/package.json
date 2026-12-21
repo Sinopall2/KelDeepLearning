@@ -1,0 +1,27 @@
+{
+  "name": "ml-fn",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "neon dev --env .env",
+    "build:fn": "node scripts/build-fn.mjs",
+    "deploy": "node scripts/build-fn.mjs && node scripts/deploy.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@neon/config": "^1.18.1",
+    "@neon/functions": "^0.11.0",
+    "hono": "^4.13.27",
+    "onnxruntime-node": "^1.30.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.1",
+    "typescript": "^7.1.2"
+  }
+}

@@ -54,3 +54,5 @@ Thumbs.db
 *.onnx
 *.onnx_data
 .vercel/
+# Hasil build Neon Function (ml-fn)
+.fn-build/
