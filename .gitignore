@@ -29,6 +29,7 @@ web/prisma/dev.db*
 # Aset besar / read-only (lihat README cara mengambil)
 /ml-service/models/
 /ml-service/models_onnx/
+onnx_*/
 /data/
 
 # Build cache TypeScript
@@ -43,3 +44,13 @@ test-results/
 Thumbs.db
 .idea/
 .vscode/
+
+# Neon CLI (link project lokal)
+.neon
+.neon/
+
+# Tambahan opsional
+.venv/
+*.onnx
+*.onnx_data
+.vercel/
