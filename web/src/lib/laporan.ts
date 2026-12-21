@@ -213,7 +213,11 @@ export async function getLaporanKualitas(): Promise<LaporanKualitas> {
   return { total, direview, direviewPersen, koreksiKategori, koreksiPrioritas };
 }
 
+// Salinan di web/src/data didahulukan agar ikut ter-bundle saat Root Directory
+// Vercel = web (folder docs/ berada di luar web/). Sumber aslinya tetap
+// docs/evaluation/tables/; salin ulang bila tabel evaluasi diperbarui.
 const EVALUASI_PATHS = [
+  path.resolve(process.cwd(), "src/data/tabel_perbandingan_model.csv"),
   path.resolve(process.cwd(), "docs/evaluation/tables/tabel_perbandingan_model.csv"),
   path.resolve(process.cwd(), "..", "docs/evaluation/tables/tabel_perbandingan_model.csv"),
 ];
