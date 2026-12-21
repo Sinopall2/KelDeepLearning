@@ -1,0 +1,33 @@
+# Blueprint Render untuk ml-service (paket gratis, RAM 512 MB).
+# Model memakai backend ONNX int8 (tanpa torch); lihat docs/deploy.md.
+# Nilai rahasia (sync: false) diisi manual di dashboard Render saat membuat Blueprint.
+services:
+  - type: web
+    name: laporin-ml
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: ml-service
+    buildCommand: pip install -r requirements-onnx.txt && python download_models.py
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: MODEL_BACKEND
+        value: onnx
+      - key: MODEL_THREADS
+        value: "1"
+      - key: MOCK_MODE
+        value: never
+      - key: MODEL_VERSION
+        value: indobert_B_kategori+indobert_A_prioritas (onnx-int8)
+      - key: HF_REPO_KATEGORI
+        sync: false
+      - key: HF_REPO_PRIORITAS
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: ML_API_KEY
+        sync: false

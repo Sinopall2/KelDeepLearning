@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import logging
 import os
+import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from predictor import build_predictor
@@ -71,6 +72,18 @@ class HealthResponse(BaseModel):
     fallback_reason: str | None = None
 
 
+def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
+    """Wajibkan header X-API-Key bila env ML_API_KEY diisi (produksi).
+
+    Bila ML_API_KEY kosong (dev lokal/pengujian), endpoint tetap terbuka.
+    """
+    expected = os.getenv("ML_API_KEY", "").strip()
+    if not expected:
+        return
+    if not x_api_key or not secrets.compare_digest(x_api_key.encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="Kunci API tidak valid.")
+
+
 def create_app(predictor: Any | None = None) -> FastAPI:
     """Factory agar pengujian dapat menyuntikkan MockPredictor."""
 
@@ -103,7 +116,11 @@ def create_app(predictor: Any | None = None) -> FastAPI:
             raise HTTPException(status_code=503, detail="Service belum siap.")
         return predictor_instance.health()
 
-    @app.post("/predict", response_model=PredictResponse)
+    @app.post(
+        "/predict",
+        response_model=PredictResponse,
+        dependencies=[Depends(require_api_key)],
+    )
     def predict(payload: PredictRequest) -> dict[str, Any]:
         predictor_instance = getattr(app.state, "predictor", None)
         if predictor_instance is None:

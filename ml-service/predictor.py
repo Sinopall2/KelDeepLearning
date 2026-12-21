@@ -20,8 +20,11 @@ import time
 from pathlib import Path
 from typing import Any, Iterable
 
-import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+try:  # torch opsional: image produksi ONNX (Render) tidak memasang torch
+    import torch
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+except ImportError:  # pragma: no cover - diuji lewat lingkungan tanpa torch
+    torch = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
 
@@ -80,8 +83,10 @@ def _validate_model_dir(path: Path) -> None:
         raise FileNotFoundError(f"Berkas model tidak lengkap di {path}: {', '.join(missing)}")
 
 
-def resolve_device(value: str | None) -> torch.device:
+def resolve_device(value: str | None) -> Any:
     requested = (value or "auto").lower()
+    if torch is None:
+        return "cpu"
     if requested == "auto":
         return torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if requested.startswith("cuda") and not torch.cuda.is_available():
@@ -238,6 +243,10 @@ class IndoBertPredictor:
         batch_size: int = DEFAULT_BATCH_SIZE,
         model_version: str | None = None,
     ) -> None:
+        if torch is None:
+            raise RuntimeError(
+                "torch tidak terpasang; pakai MODEL_BACKEND=onnx untuk image tanpa torch."
+            )
         self.kategori_dir = _resolve_dir(
             str(kategori_dir) if kategori_dir else os.getenv("MODEL_KATEGORI_DIR"),
             DEFAULT_KATEGORI_DIR,
@@ -304,7 +313,6 @@ class IndoBertPredictor:
                 f"({int(weight.shape[0])})."
             )
 
-    @torch.no_grad()
     def _infer_batch(
         self,
         texts: list[str],
@@ -320,7 +328,8 @@ class IndoBertPredictor:
             return_tensors="pt",
         )
         encoded = {key: value.to(self.device) for key, value in encoded.items()}
-        logits = model(**encoded).logits
+        with torch.no_grad():
+            logits = model(**encoded).logits
         probabilities = torch.softmax(logits.float(), dim=-1).cpu().tolist()
         results: list[dict[str, Any]] = []
         for row in probabilities:
@@ -428,7 +437,7 @@ def build_predictor(
     max_length: int | None = None,
     device: str | None = None,
     mock_mode: str | None = None,
-) -> IndoBertPredictor | MockPredictor:
+) -> Any:
     """Muat model asli; fallback ke mock bila diizinkan."""
     mode = (mock_mode or os.getenv("MOCK_MODE", "auto")).strip().lower()
     if mode not in {"auto", "always", "never"}:
@@ -441,7 +450,22 @@ def build_predictor(
         max_length if max_length is not None else _env_int("MODEL_MAX_LENGTH", DEFAULT_MAX_LENGTH, 8, 512)
     )
     effective_batch = _env_int("MODEL_BATCH_SIZE", DEFAULT_BATCH_SIZE, 1, 128)
+    backend = os.getenv("MODEL_BACKEND", "torch").strip().lower()
     try:
+        if backend == "onnx":
+            # Import lambat: onnxruntime hanya wajib ada di image produksi ONNX.
+            from onnx_predictor import OnnxIndoBertPredictor
+
+            return OnnxIndoBertPredictor(
+                kategori_dir=kategori_dir,
+                prioritas_dir=prioritas_dir,
+                max_length=effective_max_length,
+                batch_size=effective_batch,
+                model_version=os.getenv("MODEL_VERSION"),
+                threads=_env_int("MODEL_THREADS", 0, 0, 16) or None,
+            )
+        if backend != "torch":
+            logger.warning("MODEL_BACKEND=%r tidak dikenal; memakai torch", backend)
         return IndoBertPredictor(
             kategori_dir=kategori_dir,
             prioritas_dir=prioritas_dir,

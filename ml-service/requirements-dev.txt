@@ -1,3 +1,8 @@
 -r requirements.txt
 pytest==9.2.0
 httpx==0.29.0
+# Ekspor & uji backend ONNX (scripts/export_onnx.py, scripts/verify_onnx.py)
+onnx==1.24.0
+onnxruntime==1.32.0
+onnxscript==0.7.2
+psutil==7.2.2

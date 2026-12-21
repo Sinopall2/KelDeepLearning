@@ -5,6 +5,12 @@ from main import create_app
 from predictor import KATEGORI_LABELS, PRIORITAS_LABELS, MockPredictor
 
 
+@pytest.fixture(autouse=True)
+def _no_api_key_by_default(monkeypatch):
+    # Pastikan .env lokal yang berisi ML_API_KEY tidak memengaruhi tes kontrak.
+    monkeypatch.delenv("ML_API_KEY", raising=False)
+
+
 @pytest.fixture()
 def client():
     app = create_app(predictor=MockPredictor(reason="test client"))
@@ -65,6 +71,30 @@ def test_predict_rejects_text_over_limit(client):
 def test_predict_rejects_unknown_fields_type(client):
     response = client.post("/predict", json={"text": "Keluhan", "transport_mode": 123})
     assert response.status_code == 422
+
+
+def test_predict_requires_api_key_when_configured(client, monkeypatch):
+    monkeypatch.setenv("ML_API_KEY", "rahasia-uji")
+    payload = {"text": "Kereta terlambat dua jam."}
+
+    assert client.post("/predict", json=payload).status_code == 401
+    assert (
+        client.post("/predict", json=payload, headers={"X-API-Key": "salah"}).status_code
+        == 401
+    )
+    ok = client.post("/predict", json=payload, headers={"X-API-Key": "rahasia-uji"})
+    assert ok.status_code == 200
+
+
+def test_health_open_even_with_api_key(client, monkeypatch):
+    monkeypatch.setenv("ML_API_KEY", "rahasia-uji")
+    assert client.get("/health").status_code == 200
+
+
+def test_predict_open_when_api_key_empty(client, monkeypatch):
+    monkeypatch.setenv("ML_API_KEY", "")
+    response = client.post("/predict", json={"text": "Kereta terlambat dua jam."})
+    assert response.status_code == 200
 
 
 def test_predict_rejects_overlong_transport_mode(client):

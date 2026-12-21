@@ -28,6 +28,7 @@ web/prisma/dev.db*
 
 # Aset besar / read-only (lihat README cara mengambil)
 /ml-service/models/
+/ml-service/models_onnx/
 /data/
 
 # Build cache TypeScript
