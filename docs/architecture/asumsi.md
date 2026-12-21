@@ -562,3 +562,61 @@ Tanggal: 6 Desember 2026.
   aliran jalur dengan keyframe `dash-flow`, kartu muncul via IntersectionObserver. Semua
   dimatikan bila `prefers-reduced-motion`.
 - **Status**: keputusan implementasi.
+
+## 8. Deploy gratis: Render + Neon + Vercel (21 Desember 2026)
+
+### A-35 — ml-service di Render free memakai ONNX int8, bukan torch
+
+- **Asumsi**: hosting ml-service harus gratis tanpa kartu/deposit. Hugging Face Spaces
+  (Docker/Gradio) kini butuh paket berbayar, Google Cloud Run butuh akun billing, sehingga
+  dipilih **Render free** (RAM 512 MB, CPU 0,1). Torch + dua model IndoBERT fp32 (±475 MB
+  per model) tidak muat, maka kedua model produksi diekspor ke **ONNX dengan kuantisasi
+  dinamis int8** (`scripts/export_onnx.py`, ±119,5 MB per model) dan dijalankan dengan
+  ONNX Runtime tanpa torch/transformers (`ml-service/onnx_predictor.py`, `MODEL_BACKEND=onnx`).
+- **Preprocessing**: tetap `tokenizer.json` yang sama, truncation 128 token. Verifikasi
+  `scripts/verify_onnx.py` menunjukkan **0 selisih token** pada seluruh data uji.
+- **Dampak ke performa** (diukur pada split uji yang sama dengan tabel evaluasi; angka torch
+  identik dengan `tabel_perbandingan_model.csv`):
+
+  | Tugas (split uji) | n | Torch fp32 Acc / F1-Macro | ONNX int8 Acc / F1-Macro | Label sama |
+  |---|---|---|---|---|
+  | Kategori (Skenario B) | 589 | 0,7725 / 0,7778 | 0,7725 / 0,7780 | 99,83% |
+  | Prioritas (Skenario A) | 612 | 0,4673 / 0,4828 | 0,4673 / 0,4827 | 99,35% |
+
+  Selisih probabilitas maksimum per kelas: 0,125 (kategori), 0,0156 (prioritas), sehingga
+  confidence pada kasus dekat ambang bisa sedikit berbeda dari model fp32. Angka resmi laporan
+  tetap dari `tabel_perbandingan_model.csv`; tabel di atas hanya bukti kesetaraan versi deploy.
+- **Memori**: proses uvicorn + dua sesi ONNX (tanpa torch) ±363 MB setelah dimuat, puncak
+  ±390 MB (diukur lokal di Windows). Ini di bawah 512 MB, tetapi margin tidak besar.
+- **Distribusi model**: `models_onnx/` tidak di-commit (aturan file besar). File diunggah ke
+  repo **model** privat Hugging Face Hub (gratis; yang berbayar hanya Spaces) dan diunduh
+  `ml-service/download_models.py` saat build Render.
+- **Versi model** yang tersimpan di tiket: `indobert_B_kategori+indobert_A_prioritas (onnx-int8)`,
+  agar hasil versi deploy bisa dibedakan dari versi lokal torch.
+- **Status**: keputusan implementasi.
+
+### A-36 — Kunci API ml-service
+
+- **Asumsi**: URL Render bersifat publik, maka `POST /predict` mewajibkan header `X-API-Key`
+  bila env `ML_API_KEY` diisi (perbandingan waktu-konstan). `/health` tetap terbuka untuk
+  health check Render. Bila `ML_API_KEY` kosong (dev lokal/pengujian), endpoint terbuka seperti
+  sebelumnya. Web mengirim header dari `ML_SERVICE_API_KEY`.
+- **Status**: keputusan implementasi.
+
+### A-37 — Database pindah dari SQLite ke PostgreSQL (Neon)
+
+- **Asumsi**: Vercel tidak menyimpan file SQLite secara permanen, maka database memakai
+  **Neon Postgres** (paket gratis). Migrasi SQLite lama diganti satu migrasi
+  `init_postgres` yang dibuat dari skema (`prisma migrate diff`); data demo dibuat ulang
+  lewat seed. Pencarian tiket memakai `mode: "insensitive"` agar perilakunya sama dengan
+  SQLite (tidak peka huruf besar-kecil).
+- **Dampak**: dev lokal kini butuh Postgres (mis. branch `dev` di Neon).
+- **Status**: keputusan implementasi.
+
+### A-38 — Salinan CSV evaluasi di `web/src/data/`
+
+- **Asumsi**: Root Directory Vercel = `web`, sehingga `docs/` tidak ikut ter-deploy. Salinan
+  identik `tabel_perbandingan_model.csv` disimpan di `web/src/data/` dan disertakan lewat
+  `outputFileTracingIncludes`. Sumber resmi tetap di `docs/evaluation/tables/` (read-only);
+  salinan harus diperbarui bila tabel evaluasi berubah.
+- **Status**: keputusan implementasi.

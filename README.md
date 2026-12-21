@@ -4,8 +4,8 @@ Website manajemen tiket keluhan transportasi berbahasa Indonesia dengan klasifik
 kategori dan prioritas berbasis IndoBERT. Dibangun sebagai tugas besar; seluruh data demo
 bersifat fiktif.
 
-- **Web**: Next.js 16 (App Router) + TypeScript + Tailwind CSS + Prisma (SQLite)
-- **Layanan AI**: FastAPI + transformers + torch (satu-satunya bagian Python)
+- **Web**: Next.js 16 (App Router) + TypeScript + Tailwind CSS + Prisma (PostgreSQL/Neon)
+- **Layanan AI**: FastAPI + transformers + torch (lokal) atau ONNX Runtime int8 (produksi Render)
 - **Tanpa Docker**: dua proses, satu perintah `npm run dev:all`
 
 ---
@@ -15,7 +15,7 @@ bersifat fiktif.
 ```mermaid
 flowchart LR
     U[Browser] --> W[Next.js web :3000]
-    W --> DB[(SQLite dev.db)]
+    W --> DB[(PostgreSQL / Neon)]
     W -->|POST /predict| M[FastAPI ml-service :8000]
     M --> K[IndoBERT kategori]
     M --> P[IndoBERT prioritas]
@@ -93,10 +93,13 @@ Sesuaikan `AUTH_SECRET` bila diperlukan. Jangan commit file `.env`.
 
 ### 4. Siapkan database demo
 
+Database memakai PostgreSQL. Cara termudah: buat project gratis di neon.tech (sebaiknya
+branch `dev`), lalu isi `DATABASE_URL` (pooled) dan `DIRECT_URL` (direct) di `web/.env`.
+
 ```bash
 cd web
 npx prisma generate
-npx prisma migrate dev
+npx prisma migrate deploy
 npm run db:seed
 ```
 
@@ -149,7 +152,9 @@ lintas origin.
 
 | Variabel | Default | Keterangan |
 |---|---|---|
-| `DATABASE_URL` | `file:./dev.db` | Path SQLite relatif terhadap `web/prisma/schema.prisma` |
+| `DATABASE_URL` | — | String koneksi Postgres **pooled** (Neon: host `-pooler`) |
+| `DIRECT_URL` | — | String koneksi Postgres **direct** untuk `prisma migrate` |
+| `ML_SERVICE_API_KEY` | kosong | Dikirim sebagai header `X-API-Key`; sama dengan `ML_API_KEY` di ml-service |
 | `ML_SERVICE_URL` | `http://localhost:8000` | Alamat ml-service. Gunakan `http://127.0.0.1:8000` bila IPv6 `::1` bermasalah |
 | `ML_SERVICE_TIMEOUT_MS` | `8000` | Batas waktu tiap percobaan |
 | `ML_SERVICE_RETRY` | `1` | Jumlah retry untuk timeout/jaringan/5xx |
@@ -166,6 +171,9 @@ lintas origin.
 | `MODEL_BATCH_SIZE` | `16` | Ukuran batch inferensi |
 | `MODEL_DEVICE` | `auto` | `auto`, `cpu`, atau `cuda` |
 | `MODEL_VERSION` | `indobert_B_kategori+indobert_A_prioritas` | Label versi yang disimpan di tiket |
+| `MODEL_BACKEND` | `torch` | `torch` (model asli fp32) atau `onnx` (int8 dari `models_onnx/`, tanpa torch) |
+| `MODEL_THREADS` | otomatis | Jumlah thread ONNX Runtime (Render free: `1`) |
+| `ML_API_KEY` | kosong | Bila diisi, `POST /predict` wajib header `X-API-Key` yang sama |
 | `MOCK_MODE` | `auto` | `auto` (fallback bila model gagal), `always` (selalu mock), `never` (gagal keras) |
 | `LOG_LEVEL` | `INFO` | Level log |
 | `HOST` / `PORT` | `127.0.0.1` / `8000` | Alamat uvicorn |
@@ -218,7 +226,7 @@ npm test
 npx tsc --noEmit
 npm run build
 
-# Web — E2E (butuh Chrome; menulis tiket/koreksi ke dev.db)
+# Web — E2E (butuh Chrome; menulis tiket/koreksi ke database di DATABASE_URL)
 npm run test:e2e
 
 # Layanan AI
@@ -275,6 +283,13 @@ p95 156,71 ms (`docs/architecture/asumsi.md` §4.6).
 9. **Token status hanya untuk tiket warga.** Tiket yang dibuat admin tidak memiliki
    `trackingToken`, sehingga tidak dapat dicek lewat portal publik. Token ditampilkan sekali
    dan tidak dimasukkan ke URL.
+
+---
+
+## Deploy
+
+Panduan deploy gratis (Render untuk ml-service dengan ONNX int8, Neon untuk database, Vercel
+untuk web) ada di [`docs/deploy.md`](docs/deploy.md).
 
 ---
 
