@@ -102,9 +102,10 @@ export function buildTicketWhere(filters: TicketListFilters): Prisma.TicketWhere
   if (filters.q) {
     conditions.push({
       OR: [
-        { kode: { contains: filters.q } },
-        { teks: { contains: filters.q } },
-        { pelaporNama: { contains: filters.q } },
+        // Postgres membedakan huruf besar-kecil; "insensitive" menyamakan perilaku SQLite.
+        { kode: { contains: filters.q, mode: "insensitive" } },
+        { teks: { contains: filters.q, mode: "insensitive" } },
+        { pelaporNama: { contains: filters.q, mode: "insensitive" } },
       ],
     });
   }

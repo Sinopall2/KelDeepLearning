@@ -36,6 +36,7 @@ beforeEach(() => {
   vi.stubEnv("ML_SERVICE_URL", "http://ml.test/");
   vi.stubEnv("ML_SERVICE_TIMEOUT_MS", "1000");
   vi.stubEnv("ML_SERVICE_RETRY", "1");
+  vi.stubEnv("ML_SERVICE_API_KEY", "");
 });
 
 afterEach(() => {
@@ -79,6 +80,20 @@ describe("predictComplaint", () => {
       text: "Bus terlambat.",
       transport_mode: "BUS",
     });
+  });
+
+  it("mengirim header X-API-Key hanya bila ML_SERVICE_API_KEY diisi", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => jsonResponse(validResponse));
+    globalThis.fetch = fetchMock;
+
+    await predictComplaint({ text: "Bus terlambat." });
+    const [, tanpaKunci] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(tanpaKunci.headers).not.toHaveProperty("X-API-Key");
+
+    vi.stubEnv("ML_SERVICE_API_KEY", "rahasia-uji");
+    await predictComplaint({ text: "Bus terlambat." });
+    const [, denganKunci] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(denganKunci.headers).toMatchObject({ "X-API-Key": "rahasia-uji" });
   });
 
   it("mengulang satu kali setelah respons 5xx", async () => {

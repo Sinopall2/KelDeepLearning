@@ -34,6 +34,8 @@ interface MlServiceConfig {
   baseUrl: string;
   timeoutMs: number;
   retry: number;
+  /** Dikirim sebagai header X-API-Key bila ML_SERVICE_API_KEY diisi. */
+  apiKey?: string;
 }
 
 function readIntEnv(name: string, fallback: number, min: number, max: number): number {
@@ -50,10 +52,12 @@ function readIntEnv(name: string, fallback: number, min: number, max: number): n
 
 export function getMlServiceConfig(): MlServiceConfig {
   const baseUrl = (process.env.ML_SERVICE_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  const apiKey = process.env.ML_SERVICE_API_KEY?.trim();
   return {
     baseUrl,
     timeoutMs: readIntEnv("ML_SERVICE_TIMEOUT_MS", DEFAULT_TIMEOUT_MS, 500, 60000),
     retry: readIntEnv("ML_SERVICE_RETRY", DEFAULT_RETRY, 0, 3),
+    ...(apiKey ? { apiKey } : {}),
   };
 }
 
@@ -128,6 +132,7 @@ export async function predictComplaint(
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
+            ...(config.apiKey ? { "X-API-Key": config.apiKey } : {}),
           },
           body,
           cache: "no-store",

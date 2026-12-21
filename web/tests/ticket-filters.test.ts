@@ -105,7 +105,13 @@ describe("buildTicketWhere", () => {
 
     expect(where).toEqual({
       AND: [
-        { OR: [{ kode: { contains: "toilet" } }, { teks: { contains: "toilet" } }, { pelaporNama: { contains: "toilet" } }] },
+        {
+          OR: [
+            { kode: { contains: "toilet", mode: "insensitive" } },
+            { teks: { contains: "toilet", mode: "insensitive" } },
+            { pelaporNama: { contains: "toilet", mode: "insensitive" } },
+          ],
+        },
         { status: "BARU" },
         { kategoriFinal: "KENYAMANAN" },
         { prioritasFinal: "MEDIUM" },

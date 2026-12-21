@@ -1,14 +1,15 @@
 // Skema database AI Customer Service & Ticket Management.
-// SQLite dipakai untuk demo; enum disimpan sebagai String agar portabel
-// ke PostgreSQL/MySQL dan tetap divalidasi di lapisan aplikasi (Zod).
+// PostgreSQL (Neon) untuk lokal dan produksi; enum disimpan sebagai String
+// dan divalidasi di lapisan aplikasi (Zod).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // koneksi pooled (Neon: host -pooler)
+  directUrl = env("DIRECT_URL") // koneksi langsung untuk migrasi
 }
 
 model User {

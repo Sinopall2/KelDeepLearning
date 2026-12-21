@@ -69,7 +69,10 @@ function matchesValue(actual: unknown, expected: unknown): boolean {
     return typeof actual === "string" && actual.startsWith(expected.startsWith);
   }
   if (typeof expected.contains === "string") {
-    return typeof actual === "string" && actual.includes(expected.contains);
+    if (typeof actual !== "string") return false;
+    return expected.mode === "insensitive"
+      ? actual.toLowerCase().includes(expected.contains.toLowerCase())
+      : actual.includes(expected.contains);
   }
 
   const actualDate = actual instanceof Date ? actual : new Date(String(actual));
